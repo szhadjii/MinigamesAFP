@@ -399,3 +399,32 @@ ol {
   margin-bottom: 20px;
   flex-wrap: wrap;
 }
+.password-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.password-wrapper input {
+    flex: 1;
+}
+
+.toggle-password {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+}
+
+.toggle-password:hover {
+    opacity: 0.7;
+}
+
+.toggle-password:focus {
+    outline: none;
+}
