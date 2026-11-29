@@ -6,9 +6,9 @@ from flask import Flask
 import admin
 import auth
 
-# import Games.number_guess
+
 import scores
-from Games import tictactoe, typing_game, rock_paper_scissors, hangman
+from Games import tictactoe, typing_game, rock_paper_scissors, hangman, number_guess, quiz
 from models import db
 from seed import seed_database
 from dotenv import load_dotenv
@@ -38,7 +38,8 @@ def create_app(test_config=None):
     app.register_blueprint(typing_game.bp)
     app.register_blueprint(rock_paper_scissors.bp)
     app.register_blueprint(hangman.bp)
-    # app.register_blueprint(number_guess.bp)
+    app.register_blueprint(number_guess.bp)
+    app.register_blueprint(quiz.bp)
 
     @app.route("/")
     def index():

@@ -12,7 +12,7 @@ const games = [
     description: "Találd ki a szót, mielőtt elfogynak a próbálkozásaid.",
     page: "hangman.html",
   },
-  
+
   {
     id: "typing",
     name: "Gépelős játék",
@@ -20,16 +20,16 @@ const games = [
     page: "typing.html",
   },
   {
-    id: "memory",
-    name: "Memóriajáték",
-    description: "Találd meg a kártyapárokat minél kevesebb hibával.",
-    page: null,
+    id: "quiz",
+    name: "Kvíz",
+    description: "Válaszolj a kérdésekre.",
+    page: "quiz.html",
   },
   {
     id: "number",
     name: "Számkitaláló",
     description: "Találd ki a gondolt számot minél kevesebb tippből.",
-    page: null,
+    page: "number_guess.html",
   },
   {
     id: "rps",

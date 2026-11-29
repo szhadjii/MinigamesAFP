@@ -9,6 +9,7 @@ import random
 from flask import Blueprint, jsonify, request, g
 
 import content_generator
+import content_pool
 import game_sessions
 from auth import login_required
 from models import GameSession, db
@@ -17,6 +18,7 @@ bp = Blueprint('quiz', __name__, url_prefix='/quiz')
 
 GAME = "quiz"
 OPTION_COUNT = 4
+QUESTION_COUNT=10
 
 NO_GAME = "Nincs folyamatban lévő játék."
 BAD_CHOICE = "Érvénytelen választás."
@@ -48,8 +50,11 @@ def public_state(state):
 def start():
     # Előbb generálunk: sikertelen generálásnál az előző aktív játék érintetlen marad.
     try:
-        generated = content_generator.generate_quiz()
-    except content_generator.ContentGenerationError:
+        generated = content_pool.pick_quiz_questions(count=QUESTION_COUNT)
+    except ValueError:
+        return error(GENERATION_FAILED, 503)
+
+    if len(generated) < QUESTION_COUNT:
         return error(GENERATION_FAILED, 503)
 
     questions = []
