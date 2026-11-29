@@ -9,3 +9,6 @@ Játékgyűjtemény webalkalmazás (6 játék)
 - Kvíz
 - Kő-papír-olló
 - Számkitaláló
+
+#Futtatás
+A start.bat-et kell el indítani
