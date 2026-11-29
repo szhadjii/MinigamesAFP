@@ -23,7 +23,10 @@
       </p>
       <p>
         <label for="login-password">Jelszó</label><br>
-        <input id="login-password" type="password" autocomplete="current-password">
+        <div class="password-wrapper">
+            <input id="login-password" type="password" autocomplete="current-password">
+            <button type="button" class="toggle-password" data-target="login-password">👁️</button>
+        </div>
       </p>
       <button type="submit" class="primary" >Bejelentkezés</button>
     </form>
@@ -55,4 +58,26 @@
   <script src="common.js"></script>
   <script src="login.js"></script>
 </body>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const toggleButtons = document.querySelectorAll('.toggle-password');
+
+        toggleButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetId = button.getAttribute('data-target');
+                const passwordInput = document.getElementById(targetId);
+
+                if (passwordInput) {
+                    if (passwordInput.type === 'password') {
+                        passwordInput.type = 'text';
+                        button.textContent = '🙈';
+                    } else {
+                        passwordInput.type = 'password';
+                        button.textContent = '👁️';
+                    }
+                }
+            });
+        });
+    });
+  </script>
 </html>
