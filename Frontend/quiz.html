@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kvíz</title>
+  <link rel="stylesheet" href="quiz.css">
+</head>
+<body>
+  <header>
+    <h1>🧠 Kvíz</h1>
+    <p class="nav"><a href="number_guess.html">Váltás: Számkitaláló →</a></p>
+  </header>
+
+  <main>
+    <section class="card" id="game"></section>
+  </main>
+
+  <!-- A csapat közös script.js-e (h, b, api, GAME_UI). Ha nincs, az alábbi tartalék működik. -->
+  <script src="script.js"></script>
+  <script>
+    // Tartalék segédfüggvények, csak ha a script.js nem adta őket.
+    window.GAME_UI = window.GAME_UI || {};
+
+    if (typeof h === 'undefined') {
+      window.h = (tag, props, ...children) => {
+        const el = document.createElement(tag);
+        Object.assign(el, props || {});
+        el.append(...children.flat().filter(c => c != null));
+        return el;
+      };
+    }
+    if (typeof b === 'undefined') {
+      window.b = (label, onclick) => h('button', { type: 'button', textContent: label, onclick });
+    }
+    if (typeof api === 'undefined') {
+      window.api = async (path, method = 'GET', body) => {
+        let res;
+        try {
+          res = await fetch(path, {
+            method,
+            credentials: 'same-origin',
+            headers: body ? { 'Content-Type': 'application/json' } : {},
+            body: body ? JSON.stringify(body) : undefined
+          });
+        } catch (e) {
+          throw new Error('A szerver nem érhető el.');
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Hiba történt.');
+        return data;
+      };
+    }
+  </script>
+
+  <script src="quiz.js"></script>
+  <script>
+    GAME_UI.quiz(document.getElementById('game'), 'quiz', () => {});
+  </script>
+</body>
+</html>

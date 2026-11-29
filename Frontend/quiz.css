@@ -1,0 +1,107 @@
+/* Kvíz – önálló stíluslap. A játék-JS által használt osztályok: .big .msg .ok .muted .ans .sec .bad */
+
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #d9dfeb;
+  --accent: #4f6bed;
+  --accent-hover: #3d56d1;
+  --ok: #1e9e5a;
+  --ok-bg: #e4f6ec;
+  --bad: #d64545;
+  --bad-bg: #fbe9e9;
+  --soft: #eef1f8;
+  --soft-hover: #e1e6f3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151c;
+    --card: #1b202b;
+    --text: #e8ebf2;
+    --muted: #98a1b3;
+    --border: #2e3547;
+    --accent: #7b8ff5;
+    --accent-hover: #93a4f7;
+    --ok: #4cc88a;
+    --ok-bg: #14352a;
+    --bad: #ef7676;
+    --bad-bg: #3a1d1f;
+    --soft: #252c3b;
+    --soft-hover: #2f384b;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+header, main { max-width: 560px; margin: 0 auto; }
+h1 { margin: 0 0 8px; font-size: 1.6rem; text-align: center; }
+
+.nav { text-align: center; margin: 0 0 16px; }
+.nav a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.nav a:hover { text-decoration: underline; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  min-height: 220px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+p { margin: 0 0 12px; }
+.big { font-size: 1.25rem; font-weight: 600; margin: 8px 0 16px; }
+.muted { color: var(--muted); font-size: 0.92rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+
+.msg { min-height: 1.5em; margin: 8px 0; color: var(--bad); font-weight: 500; }
+.msg.ok { color: var(--ok); }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s;
+}
+button:hover:not(:disabled) { background: var(--accent-hover); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { cursor: default; opacity: 0.75; }
+button:focus-visible, input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 1px;
+}
+
+/* --- Kvíz --- */
+.ans {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  text-align: left;
+  border: 1px solid var(--border);
+}
+.ans.sec { background: var(--soft); color: var(--text); }
+.ans.sec:hover:not(:disabled) { background: var(--soft-hover); }
+.ans.ok  { background: var(--ok-bg);  color: var(--ok);  border-color: var(--ok);  opacity: 1; }
+.ans.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); opacity: 1; }
+
+@media (max-width: 480px) {
+  body { padding: 16px 10px; }
+  .card { padding: 16px; }
+}
