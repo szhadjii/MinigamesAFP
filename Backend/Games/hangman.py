@@ -76,11 +76,18 @@ def guess_letter():
 
     display = "".join(c if c in state["guessed"] or c == ' ' else "_" for c in state["word"])
 
-    return jsonify({
+        # Válasz összeállítása
+    response_data = {
         "display": display,
         "mistakes": state["mistakes"],
         "maxMistakes": state["max_mistakes"],
         "finished": state["finished"],
         "won": state["won"],
         "message": "Helyes tipp!" if correct else "Hibás tipp!"
-    })
+    }
+
+    # Ha a játék véget ért, elküldjük a helyes szót is
+    if state["finished"]:
+        response_data["target_word"] = state["word"]
+
+    return jsonify(response_data)
