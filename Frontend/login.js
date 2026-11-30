@@ -2,8 +2,6 @@ const MIN_USERNAME = 3;
 const MAX_USERNAME = 20;
 const MIN_PASSWORD = 8;
 
-redirectOn401 = false;
-
 const loginForm = document.getElementById("login-form");
 const registerForm = document.getElementById("register-form");
 const loginInfo = document.getElementById("login-info");
