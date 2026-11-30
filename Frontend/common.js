@@ -1,7 +1,12 @@
 let redirectOn401 = true;
 
 async function api(url, method = "GET", body = null) {
-  const options = { method: method, headers: {} };
+  const options = { 
+    method: method, 
+    headers: {},
+    credentials: "include" // EZ A LÉNYEG: Engedélyezi a sütik küldését a backend felé
+  };
+  
   if (body !== null) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
@@ -16,7 +21,7 @@ async function api(url, method = "GET", body = null) {
       // nem JSON a válasz
     }
     if (response.status === 401 && redirectOn401) {
-      window.location.href = "login.html"; // nincs bejelentkezve
+      window.location.href = "login.html";
     }
     return { ok: response.ok, status: response.status, data: data };
   } catch (e) {
