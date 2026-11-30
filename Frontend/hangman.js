@@ -75,7 +75,8 @@ async function guess(letter, btn) {
                     msgEl.textContent = `🎉 Nyertél! Teljesítmény: ${percentage}% (${data.mistakes} hiba)`;
                     msgEl.style.color = '#43B581';
                 } else {
-                    msgEl.textContent = `💀 Vesztettél! Teljesítmény: ${percentage}% (${data.mistakes} hiba)`;
+                    // Itt jelenítjük meg a helyes szót!
+                    msgEl.textContent = `💀 Vesztettél! A helyes szó: ${data.target_word} | Teljesítmény: ${percentage}% (${data.mistakes} hiba)`;
                     msgEl.style.color = '#F04747';
                 }
 
