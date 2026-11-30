@@ -1,4 +1,4 @@
-let redirectOn401 = true;
+let redirectOn401 = false;
 
 async function api(url, method = "GET", body = null) {
   const options = { 
