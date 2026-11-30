@@ -66,17 +66,22 @@ async function guess(letter, btn) {
             msgEl.textContent = data.message;
             msgEl.style.color = data.message.includes('Helyes') ? '#69E3CC' : '#F04747';
 
-            if (data.finished) {
-                // Százalék kiszámítása
-                let percentage = Math.round(((data.maxMistakes - data.mistakes) / data.maxMistakes) * 100);
-                if (percentage < 0) percentage = 0;
+             if (data.finished) {
+                // Pontszám kiszámítása (maximum 6 hiba alapján)
+                let points = 0;
+                if (data.mistakes === 0) points = 100;
+                else if (data.mistakes === 1) points = 80;
+                else if (data.mistakes === 2) points = 60;
+                else if (data.mistakes === 3) points = 40;
+                else if (data.mistakes === 4) points = 20;
+                else if (data.mistakes === 5) points = 10;
+                // Ha 6 hiba van, akkor 0 pont marad
 
                 if (data.won) {
-                    msgEl.textContent = `🎉 Nyertél! Teljesítmény: ${percentage}% (${data.mistakes} hiba)`;
+                    msgEl.textContent = `🎉 Nyertél! Pontszám: ${points} pont (${data.mistakes} hiba)`;
                     msgEl.style.color = '#43B581';
                 } else {
-                    // Itt jelenítjük meg a helyes szót!
-                    msgEl.textContent = `💀 Vesztettél! A helyes szó: ${data.target_word} | Teljesítmény: ${percentage}% (${data.mistakes} hiba)`;
+                    msgEl.textContent = `💀 Vesztettél! A helyes szó: ${data.target_word} Pontszám: ${points} pont (${data.mistakes} hiba)`;
                     msgEl.style.color = '#F04747';
                 }
 
