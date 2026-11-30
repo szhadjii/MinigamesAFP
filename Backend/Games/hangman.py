@@ -3,6 +3,10 @@ import uuid
 import sys
 import os
 
+"""
+Akasztófa játék modul.
+Kezeli a játék indítását, a tippeléseket és a játék állapotát.
+"""
 # Hogy elérjük a szülő mappában lévő content_pool.py-t:
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from content_pool import pick_hangman_word
