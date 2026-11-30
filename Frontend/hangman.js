@@ -66,7 +66,7 @@ async function guess(letter, btn) {
             msgEl.textContent = data.message;
             msgEl.style.color = data.message.includes('Helyes') ? '#69E3CC' : '#F04747';
 
-             if (data.finished) {
+            if (data.finished) {
                 // Pontszám kiszámítása (maximum 6 hiba alapján)
                 let points = 0;
                 if (data.mistakes === 0) points = 100;
@@ -75,13 +75,14 @@ async function guess(letter, btn) {
                 else if (data.mistakes === 3) points = 40;
                 else if (data.mistakes === 4) points = 20;
                 else if (data.mistakes === 5) points = 10;
-                // Ha 6 hiba van, akkor 0 pont marad
 
                 if (data.won) {
-                    msgEl.textContent = `🎉 Nyertél! Pontszám: ${points} pont (${data.mistakes} hiba)`;
+                    msgEl.innerHTML = `🎉 Nyertél!<br>Pontszám: <strong>${points} pont</strong> (${data.mistakes} hiba)`;
                     msgEl.style.color = '#43B581';
                 } else {
-                    msgEl.textContent = `💀 Vesztettél! A helyes szó: ${data.target_word} Pontszám: ${points} pont (${data.mistakes} hiba)`;
+                    // Itt jelenik meg a helyes szó, ha a backend küldi
+                    const targetWordText = data.target_word ? `<br>A helyes szó: <strong>${data.target_word}</strong>` : '';
+                    msgEl.innerHTML = `💀 Vesztettél!${targetWordText}<br>Pontszám: <strong>${points} pont</strong> (${data.mistakes} hiba)`;
                     msgEl.style.color = '#F04747';
                 }
 
