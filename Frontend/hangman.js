@@ -1,9 +1,12 @@
 let sessionId = null;
 const hungarianAlphabet = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVWXYZ";
-const API_BASE = "/api/hangman"; // Ha a Flask más porton fut, írd át!
+const API_BASE = "/api/hangman";
 
 async function startGame() {
-    document.getElementById('game-content').style.display = 'block';
+    const gameContent = document.getElementById('game-content');
+    gameContent.style.display = 'block';
+    gameContent.focus(); // Fókusz a játéktérre
+
     document.getElementById('start-btn').style.display = 'none';
     document.getElementById('message').textContent = 'Szó generálása...';
     document.getElementById('message').style.color = '#69E3CC';
@@ -12,9 +15,7 @@ async function startGame() {
 
     try {
         const res = await fetch(`${API_BASE}/start?difficulty=${difficulty}`, { method: 'POST' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-
+        const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Hiba a játék indításakor.');
 
         sessionId = data.sessionId;
@@ -52,8 +53,8 @@ async function guess(letter, btn) {
         const res = await fetch(`${API_BASE}/guess?sessionId=${sessionId}&letter=${encodeURIComponent(letter)}`, {
             method: 'POST'
         });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
 
         btn.classList.add(data.message.includes('Helyes') ? 'correct' : 'wrong');
 
@@ -66,8 +67,18 @@ async function guess(letter, btn) {
             msgEl.style.color = data.message.includes('Helyes') ? '#69E3CC' : '#F04747';
 
             if (data.finished) {
-                msgEl.textContent = data.won ? '🎉 Nyertél!' : '💀 Vesztettél!';
-                msgEl.style.color = data.won ? '#43B581' : '#F04747';
+                // Százalék kiszámítása
+                let percentage = Math.round(((data.maxMistakes - data.mistakes) / data.maxMistakes) * 100);
+                if (percentage < 0) percentage = 0;
+
+                if (data.won) {
+                    msgEl.textContent = `🎉 Nyertél! Teljesítmény: ${percentage}% (${data.mistakes} hiba)`;
+                    msgEl.style.color = '#43B581';
+                } else {
+                    msgEl.textContent = `💀 Vesztettél! Teljesítmény: ${percentage}% (${data.mistakes} hiba)`;
+                    msgEl.style.color = '#F04747';
+                }
+
                 document.querySelectorAll('.key').forEach(b => b.disabled = true);
                 document.getElementById('start-btn').style.display = 'inline-block';
                 document.getElementById('start-btn').textContent = 'Új játék';
@@ -77,21 +88,18 @@ async function guess(letter, btn) {
         document.getElementById('message').textContent = 'Hiba történt a tippelés során.';
         document.getElementById('message').style.color = '#F04747';
     }
-// Billentyűzetes vezérlés hozzáadása
+}
+
+// Billentyűzetes vezérlés
 document.addEventListener('keydown', function(event) {
-    // Csak akkor működjön, ha a játék már elindult (látszik a game-content)
     const gameContent = document.getElementById('game-content');
     if (!gameContent || gameContent.style.display === 'none') {
-        return; // Ha még nincs játék, ne csináljon semmit
+        return; 
     }
 
-    // A lenyomott gomb karaktere (nagybetűssé alakítva)
     const key = event.key.toUpperCase();
 
-    // Ellenőrizzük, hogy egy betű-e (A-Z)
     if (key.length === 1 && key >= 'A' && key <= 'Z') {
-        
-        // Megkeressük a képernyőn a megfelelő betűgombot
         const buttons = document.querySelectorAll('#keyboard button');
         let targetButton = null;
 
@@ -101,11 +109,17 @@ document.addEventListener('keydown', function(event) {
             }
         });
 
-        // Ha megtaláltuk a gombot, és az még nincs letiltva (mert már tippeltük), "megnyomjuk"
         if (targetButton && !targetButton.disabled) {
             targetButton.click();
-            event.preventDefault(); // Megakadályozzuk, hogy a böngésző mást is csináljon (pl. oldal görgetés)
+            event.preventDefault(); 
         }
     }
-}); 
-}
+});
+
+// Fókusz beállítása betöltéskor
+document.addEventListener('DOMContentLoaded', () => {
+    const gameContent = document.getElementById('game-content');
+    if (gameContent) {
+        gameContent.setAttribute('tabindex', '0');
+    }
+});
