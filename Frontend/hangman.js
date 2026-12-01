@@ -11,6 +11,12 @@ async function startGame() {
     document.getElementById('message').textContent = 'Szó generálása...';
     document.getElementById('message').style.color = '#69E3CC';
 
+    // Segítség gomb alaphelyzetbe állítása
+    const hintBtn = document.getElementById('hint-btn');
+    hintBtn.style.display = 'inline-block';
+    hintBtn.disabled = false;
+    hintBtn.textContent = '💡 Segítség';
+
     const difficulty = document.getElementById('difficulty').value;
 
     try {
@@ -31,6 +37,7 @@ async function startGame() {
         document.getElementById('message').textContent = e.message;
         document.getElementById('message').style.color = '#F04747';
         document.getElementById('start-btn').style.display = 'inline-block';
+        hintBtn.style.display = 'none'; // Hiba esetén ne látszódjon
     }
 }
 
@@ -57,13 +64,13 @@ async function guess(letter, btn) {
         if (!res.ok) throw new Error(data.error);
 
         if (data.message.includes('Helyes')) {
-    btn.classList.add('correct');
-} else if (data.message.includes('már tippelted')) {
-    // Ha már tippelte, ne színezze pirosra, csak szürkítse ki
-    btn.classList.add('disabled-key');
-} else {
-    btn.classList.add('wrong');
-}
+            btn.classList.add('correct');
+        } else if (data.message.includes('már tippelted')) {
+            // Ha már tippelte, ne színezze pirosra, csak szürkítse ki
+            btn.classList.add('disabled-key');
+        } else {
+            btn.classList.add('wrong');
+        }
 
         if (data.display) {
             document.getElementById('word-display').textContent = data.display.split('').join(' ').trim();
@@ -96,12 +103,34 @@ async function guess(letter, btn) {
                 document.querySelectorAll('.key').forEach(b => b.disabled = true);
                 document.getElementById('start-btn').style.display = 'inline-block';
                 document.getElementById('start-btn').textContent = 'Új játék';
+                
+                // Segítség gomb elrejtése játék végén
+                document.getElementById('hint-btn').style.display = 'none';
             }
         }
     } catch (e) {
         document.getElementById('message').textContent = 'Hiba történt a tippelés során.';
         document.getElementById('message').style.color = '#F04747';
     }
+}
+
+// Segítség gomb funkció
+function useHint() {
+    if (!sessionId) return;
+
+    const buttons = document.querySelectorAll('#keyboard button');
+    const availableButtons = Array.from(buttons).filter(btn => !btn.disabled);
+
+    if (availableButtons.length === 0) return;
+
+    // Véletlenszerű kiválasztás
+    const randomBtn = availableButtons[Math.floor(Math.random() * availableButtons.length)];
+    randomBtn.click();
+
+    // Gomb letiltása használat után
+    const hintBtn = document.getElementById('hint-btn');
+    hintBtn.disabled = true;
+    hintBtn.textContent = 'Segítség használva';
 }
 
 // Billentyűzetes vezérlés
