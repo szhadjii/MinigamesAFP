@@ -56,7 +56,14 @@ async function guess(letter, btn) {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
 
-        btn.classList.add(data.message.includes('Helyes') ? 'correct' : 'wrong');
+        if (data.message.includes('Helyes')) {
+    btn.classList.add('correct');
+} else if (data.message.includes('már tippelted')) {
+    // Ha már tippelte, ne színezze pirosra, csak szürkítse ki
+    btn.classList.add('disabled-key');
+} else {
+    btn.classList.add('wrong');
+}
 
         if (data.display) {
             document.getElementById('word-display').textContent = data.display.split('').join(' ').trim();
