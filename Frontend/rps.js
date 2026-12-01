@@ -1,10 +1,8 @@
-// Kő-papír-olló oldal. A gép lépését és az eredményt a szerver állapítja meg,
-// ez a fájl csak elküldi a választást és megjeleníti a meccs állását.
-
-let match = null;   // a meccs állása a szervertől: {round, total, score, history}, null ha nincs meccs
-let busy = false;   // kérés közben ne lehessen újra kattintani
+let match = null;
+let busy = false;
 
 const MOVE_NAMES = { rock: "Kő", paper: "Papír", scissors: "Olló" };
+const MOVE_ICONS = { rock: "🪨", paper: "📄", scissors: "✂️" };
 const OUTCOME_NAMES = { win: "Nyertél", draw: "Döntetlen", loss: "Vesztettél" };
 
 const startBox = document.getElementById("start-box");
@@ -19,12 +17,8 @@ const resultTextEl = document.getElementById("result-text");
 const resultStatsEl = document.getElementById("result-stats");
 const top3El = document.getElementById("top3");
 
-
-// ---------- Hibaüzenetek ----------
-
 function errorText(status, data) {
   const serverText = data && typeof data.error === "string" ? data.error : "";
-
   if (status === 0) return "A szerver nem érhető el.";
   if (status === 404) return "Nincs folyamatban lévő játék.";
   if (status === 400) return "Érvénytelen kérés.";
@@ -42,12 +36,10 @@ function clearError() {
   errorEl.hidden = true;
 }
 
-
-// ---------- Megjelenítés ----------
-
 function lastRoundText(entry, gained) {
-  let text = "Te: " + MOVE_NAMES[entry.player] + " · Gép: " + MOVE_NAMES[entry.computer] +
-    " – " + OUTCOME_NAMES[entry.outcome] + ".";
+  let text = "Te: " + MOVE_ICONS[entry.player] + " " + MOVE_NAMES[entry.player] + 
+             " · Gép: " + MOVE_ICONS[entry.computer] + " " + MOVE_NAMES[entry.computer] +
+             " – " + OUTCOME_NAMES[entry.outcome] + ".";
   if (gained > 0) text += " +" + gained + " pont";
   return text;
 }
@@ -56,8 +48,10 @@ function renderHistory() {
   historyEl.innerHTML = "";
   match.history.forEach(function (entry, index) {
     const row = document.createElement("tr");
-
-    const cells = [index + 1, MOVE_NAMES[entry.player], MOVE_NAMES[entry.computer], OUTCOME_NAMES[entry.outcome]];
+    const cells = [index + 1, 
+                   MOVE_ICONS[entry.player] + " " + MOVE_NAMES[entry.player], 
+                   MOVE_ICONS[entry.computer] + " " + MOVE_NAMES[entry.computer], 
+                   OUTCOME_NAMES[entry.outcome]];
     cells.forEach(function (content, position) {
       const cell = document.createElement("td");
       cell.textContent = content;
@@ -103,9 +97,6 @@ function loadTop3() {
   return showTop3("rps", top3El);
 }
 
-
-// ---------- Műveletek ----------
-
 async function startMatch() {
   if (busy) return;
   busy = true;
@@ -137,7 +128,6 @@ async function playMove(move) {
     return;
   }
 
-  // A szerver csak az aktuális kört adja vissza, a korábbiakat mi tartjuk a listában
   const data = result.data;
   const entry = { player: data.player, computer: data.computer, outcome: data.outcome };
   match = {
@@ -156,7 +146,6 @@ async function playMove(move) {
   }
 }
 
-// Ha van félbehagyott meccs, folytatjuk, különben az indítóképernyő látszik
 async function loadCurrent() {
   const result = await api("/rps/current");
   if (result.ok) {
@@ -171,9 +160,6 @@ async function loadCurrent() {
   }
 }
 
-
-// ---------- Eseménykezelők ----------
-
 movesEl.addEventListener("click", function (event) {
   const button = event.target.closest("button");
   if (button === null || button.disabled) return;
@@ -184,14 +170,11 @@ document.getElementById("new-match-btn").addEventListener("click", startMatch);
 document.getElementById("again-btn").addEventListener("click", startMatch);
 document.getElementById("logout-btn").addEventListener("click", logout);
 
-
-// ---------- Indulás ----------
-
 async function init() {
   const me = await showUser();
   if (!me.ok) {
     if (me.status === 0) showError(errorText(0, null));
-    return; // 401-nél a common.js már átirányított a bejelentkezésre
+    return;
   }
   await loadCurrent();
   loadTop3();
