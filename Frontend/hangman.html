@@ -22,7 +22,11 @@
                     <option value="medium" selected>Közepes</option>
                     <option value="hard">Nehéz</option>
                 </select>
+                
                 <button id="start-btn" class="btn-primary" onclick="startGame()">Új játék indítása</button>
+                
+                <!-- ÚJ SEGÍTSÉG GOMB -->
+                <button id="hint-btn" class="btn-secondary" onclick="useHint()" style="display: none;">💡 Segítség</button>
             </div>
 
             <div id="game-content" style="display: none;" tabindex="0">
