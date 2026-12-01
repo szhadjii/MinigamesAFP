@@ -428,3 +428,7 @@ ol {
 .toggle-password:focus {
     outline: none;
 }
+.disabled-key {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
