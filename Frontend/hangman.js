@@ -2,6 +2,16 @@ let sessionId = null;
 const hungarianAlphabet = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVWXYZ";
 const API_BASE = "/api/hangman";
 
+function calculatePoints(mistakes) {
+    if (mistakes === 0) return 100;
+    if (mistakes === 1) return 80;
+    if (mistakes === 2) return 60;
+    if (mistakes === 3) return 40;
+    if (mistakes === 4) return 20;
+    if (mistakes === 5) return 10;
+    return 0;
+}
+
 async function startGame() {
     const gameContent = document.getElementById('game-content');
     gameContent.style.display = 'block';
@@ -79,13 +89,7 @@ async function guess(letter, btn) {
             msgEl.style.color = data.message.includes('Helyes') ? '#69E3CC' : '#F04747';
 
             if (data.finished) {
-                let points = 0;
-                if (data.mistakes === 0) points = 100;
-                else if (data.mistakes === 1) points = 80;
-                else if (data.mistakes === 2) points = 60;
-                else if (data.mistakes === 3) points = 40;
-                else if (data.mistakes === 4) points = 20;
-                else if (data.mistakes === 5) points = 10;
+                const points = calculatePoints(data.mistakes);
 
                 if (data.won) {
                     msgEl.innerHTML = `🎉 Nyertél!<br>Pontszám: <strong>${points} pont</strong> (${data.mistakes} hiba)`;
@@ -127,13 +131,7 @@ async function useHint() {
         msgEl.style.color = '#69E3CC';
 
         if (data.finished) {
-            let points = 0;
-            if (data.mistakes === 0) points = 100;
-            else if (data.mistakes === 1) points = 80;
-            else if (data.mistakes === 2) points = 60;
-            else if (data.mistakes === 3) points = 40;
-            else if (data.mistakes === 4) points = 20;
-            else if (data.mistakes === 5) points = 10;
+            const points = calculatePoints(data.mistakes);
 
             if (data.won) {
                 msgEl.innerHTML = `🎉 Nyertél!<br>Pontszám: <strong>${points} pont</strong> (${data.mistakes} hiba)`;
@@ -152,7 +150,6 @@ async function useHint() {
             hintBtn.textContent = 'Segítség használva';
         }
     } catch (e) {
-        hintBtn.disabled = false;
         document.getElementById('message').textContent = e.message;
         document.getElementById('message').style.color = '#F04747';
     }
@@ -166,7 +163,7 @@ document.addEventListener('keydown', function(event) {
 
     const key = event.key.toUpperCase();
 
-    if (key.length === 1 && key >= 'A' && key <= 'Z') {
+    if (key.length === 1 && hungarianAlphabet.includes(key)) {
         const buttons = document.querySelectorAll('#keyboard button');
         let targetButton = null;
 
