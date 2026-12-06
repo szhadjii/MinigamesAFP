@@ -104,6 +104,18 @@ header button:hover {
   background: rgba(255, 255, 255, 0.15);
 }
 
+/* --- ÚJ: Kijelentkezés gomb dizájn --- */
+header button#logout-btn {
+  background-color: rgba(240, 71, 71, 0.1);
+  border-color: #F04747;
+  color: #F04747;
+}
+header button#logout-btn:hover {
+  background-color: #F04747;
+  color: white;
+}
+/* ------------------------------------- */
+
 main {
   max-width: 640px;
   margin: 25px auto;
@@ -119,7 +131,6 @@ h2 {
   font-size: 19px;
   margin-top: 28px;
 }
-
 
 button, select, input {
   font-family: inherit;
