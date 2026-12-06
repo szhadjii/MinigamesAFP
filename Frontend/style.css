@@ -230,6 +230,13 @@ ol {
   border-style: dashed;
   color: var(--muted);
 }
+.game {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.game:hover:not(.soon) {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
 
 .play-link {
   display: inline-block;
