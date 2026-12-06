@@ -90,6 +90,19 @@ function updateHangmanDrawing(mistakes) {
     });
 }
 
+function showGameOverImage() {
+    const drawing = document.getElementById('hangman-drawing');
+    if (drawing && !document.getElementById('gameover-img')) {
+        const img = document.createElement('img');
+        img.id = 'gameover-img';
+        img.src = 'gameover.png';
+        img.alt = 'Game Over';
+        // Módosítva: left: 65% (jobbra), top: 40px (lent)
+        img.style.cssText = 'position: absolute; top: 40px; left: 65%; transform: translateX(-50%); width: 150px; height: auto; z-index: 10; animation: popIn 0.5s ease-out;';
+        drawing.appendChild(img);
+    }
+}
+
 async function startGame() {
     const gameContent = document.getElementById('game-content');
     gameContent.style.display = 'block';
@@ -106,6 +119,9 @@ async function startGame() {
 
     initHangmanDrawing();
     document.querySelectorAll('.part').forEach(p => p.style.display = 'none');
+
+    const oldImg = document.getElementById('gameover-img');
+    if (oldImg) oldImg.remove();
 
     const difficulty = document.getElementById('difficulty').value;
 
@@ -180,6 +196,7 @@ async function guess(letter, btn) {
                     const targetWordText = data.target_word ? `<br>A helyes szó: <strong>${data.target_word}</strong>` : '';
                     msgEl.innerHTML = `💀 Vesztettél!${targetWordText}<br>Pontszám: <strong>${points} pont</strong> (${data.mistakes} hiba)`;
                     msgEl.style.color = '#F04747';
+                    showGameOverImage();
                 }
 
                 document.querySelectorAll('.key').forEach(b => b.disabled = true);
@@ -223,6 +240,7 @@ async function useHint() {
                 const targetWordText = data.target_word ? `<br>A helyes szó: <strong>${data.target_word}</strong>` : '';
                 msgEl.innerHTML = `💀 Vesztettél!${targetWordText}<br>Pontszám: <strong>${points} pont</strong> (${data.mistakes} hiba)`;
                 msgEl.style.color = '#F04747';
+                showGameOverImage();
             }
 
             document.querySelectorAll('.key').forEach(b => b.disabled = true);
