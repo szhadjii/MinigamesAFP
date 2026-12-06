@@ -4,58 +4,62 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Számkitaláló</title>
+  <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="number_guess.css">
+  <script src="theme.js"></script>
 </head>
 <body>
   <header>
-    <h1>🔢 Számkitaláló</h1>
-    <p class="nav"><a href="quiz.html">Váltás: Kvíz →</a></p>
+    <a href="/">Játékgyűjtemény</a>
+    <div>
+      <button id="theme-btn" type="button">Sötét mód</button>
+      <span>Bejelentkezve: <b id="username"></b></span>
+      <button id="logout-btn" type="button">Kijelentkezés</button>
+    </div>
   </header>
 
   <main>
-    <section class="card" id="game"></section>
+    <h1>Számkitaláló</h1>
+
+    <div class="settings">
+      <label for="difficulty">Nehézség:</label>
+      <select id="difficulty">
+        <option value="easy">Könnyű (1–50)</option>
+        <option value="medium" selected>Közepes (1–100)</option>
+        <option value="hard">Nehéz (1–1000)</option>
+      </select>
+
+      <button id="new-game-btn" type="button" class="primary">Új játék</button>
+    </div>
+
+    <p id="message" aria-live="polite"></p>
+
+    <div id="game" class="box" hidden>
+      <p id="range" class="guess-range"></p>
+      <p id="count" class="guess-count"></p>
+
+      <form id="guess-form" class="guess-form">
+        <label for="guess-input">Tipp:</label>
+        <input id="guess-input" type="number" step="1" inputmode="numeric" autocomplete="off">
+        <button id="guess-btn" type="submit" class="primary">Tippelek</button>
+      </form>
+
+      <p id="feedback" class="guess-feedback" aria-live="polite"></p>
+      <ol id="history" class="guess-history"></ol>
+    </div>
+
+    <p id="error" class="error" hidden></p>
+
+    <div id="result" class="result" hidden>
+      <p id="result-text"></p>
+      <button id="replay-btn" type="button" class="primary">Új játék</button>
+    </div>
+
+    <h2>Top 3 – <span id="top3-level"></span></h2>
+    <div id="top3"></div>
   </main>
 
-  <!-- A csapat közös script.js-e (h, b, api, GAME_UI). Ha nincs, az alábbi tartalék működik. -->
-  <script src="script.js"></script>
-  <script>
-    // Tartalék segédfüggvények, csak ha a script.js nem adta őket.
-    window.GAME_UI = window.GAME_UI || {};
-
-    if (typeof h === 'undefined') {
-      window.h = (tag, props, ...children) => {
-        const el = document.createElement(tag);
-        Object.assign(el, props || {});
-        el.append(...children.flat().filter(c => c != null));
-        return el;
-      };
-    }
-    if (typeof b === 'undefined') {
-      window.b = (label, onclick) => h('button', { type: 'button', textContent: label, onclick });
-    }
-    if (typeof api === 'undefined') {
-      window.api = async (path, method = 'GET', body) => {
-        let res;
-        try {
-          res = await fetch(path, {
-            method,
-            credentials: 'same-origin',
-            headers: body ? { 'Content-Type': 'application/json' } : {},
-            body: body ? JSON.stringify(body) : undefined
-          });
-        } catch (e) {
-          throw new Error('A szerver nem érhető el.');
-        }
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || 'Hiba történt.');
-        return data;
-      };
-    }
-  </script>
-
+  <script src="common.js"></script>
   <script src="number_guess.js"></script>
-  <script>
-    GAME_UI.number_guess(document.getElementById('game'), 'number_guess', () => {});
-  </script>
 </body>
 </html>
