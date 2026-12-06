@@ -472,3 +472,21 @@ ol {
     transform: scale(1.05);
     filter: brightness(1.1);
 }
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+.data-table th, .data-table td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.data-table th {
+  background: var(--button);
+  color: var(--text);
+  font-weight: bold;
+}
+.data-table tr:hover {
+  background: var(--cell-hover);
+}
