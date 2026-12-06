@@ -437,3 +437,20 @@ ol {
         padding: 20px 10px;
     }
 }
+.key, .btn-primary, .btn-secondary {
+    transition: all 0.2s ease;
+}
+
+.key:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.key:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn-primary:hover, .btn-secondary:hover {
+    transform: scale(1.05);
+    filter: brightness(1.1);
+}
