@@ -270,6 +270,7 @@ ol {
   border-radius: 4px;
   width: fit-content;
   margin-bottom: 12px;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
 }
 
 .board.size3 { grid-template-columns: repeat(3, 90px); }
