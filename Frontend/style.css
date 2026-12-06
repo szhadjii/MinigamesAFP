@@ -505,3 +505,11 @@ ol {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--muted);
 }
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+#text span.current {
+    animation: blink 1s infinite;
+    border-bottom: 2px solid var(--primary);
+}
