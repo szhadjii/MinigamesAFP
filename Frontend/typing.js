@@ -69,7 +69,7 @@ function colorText(typed) {
       charSpans[i].className = "current";
     }
     else {
-      charSpans[i].classname = "";
+      charSpans[i].className = "";
     }
   }
 }
