@@ -95,10 +95,9 @@ function showGameOverImage() {
     if (drawing && !document.getElementById('gameover-img')) {
         const img = document.createElement('img');
         img.id = 'gameover-img';
-        img.src = 'gameover.png';
+        img.src = 'gameover.gif';
         img.alt = 'Game Over';
-        // Módosítva: left: 65% (jobbra), top: 40px (lent)
-        img.style.cssText = 'position: absolute; top: 40px; left: 65%; transform: translateX(-50%); width: 150px; height: auto; z-index: 10; animation: popIn 0.5s ease-out;';
+        img.style.cssText = 'position: absolute; top: 40px; left: 65%; transform: translateX(-50%); width: 150px; height: auto; z-index: 10;';
         drawing.appendChild(img);
     }
 }
