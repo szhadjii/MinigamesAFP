@@ -141,7 +141,7 @@ async function sendAnswer(index) {
   busy = true;
   setOptionsDisabled(true);
 
-  const body = { answer: index, question_id: quiz.question.id };
+  const body = { choice: index, question_id: quiz.question.id };
   const result = await api("/quiz/answer", "POST", body);
   busy = false;
 

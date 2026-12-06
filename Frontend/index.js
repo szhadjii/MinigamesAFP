@@ -26,7 +26,7 @@ const games = [
     page: "quiz.html",
   },
   {
-    id: "number",
+    id: "number_guess",
     name: "Számkitaláló",
     description: "Találd ki a gondolt számot minél kevesebb tippből.",
     page: "number_guess.html",
