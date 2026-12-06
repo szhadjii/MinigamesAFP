@@ -12,6 +12,84 @@ function calculatePoints(mistakes) {
     return 0;
 }
 
+function initHangmanDrawing() {
+    const gameContent = document.getElementById('game-content');
+    if (!gameContent) return;
+
+    if (!document.getElementById('hangman-drawing')) {
+        const drawingHtml = `
+            <div class="hangman-drawing" id="hangman-drawing" style="
+                position: relative;
+                width: 220px;
+                height: 280px;
+                margin: 20px auto;
+            ">
+                <div style="position: absolute; bottom: 0; left: 0; width: 100px; height: 8px; background: #8B5A2B; border-radius: 4px;"></div>
+                <div style="position: absolute; bottom: 8px; left: 44px; width: 12px; height: 230px; background: #8B5A2B; border-radius: 4px;"></div>
+                <div style="position: absolute; top: 0; left: 44px; width: 100px; height: 12px; background: #8B5A2B; border-radius: 4px;"></div>
+                <div style="position: absolute; top: 12px; left: 136px; width: 4px; height: 30px; background: #d4af37;"></div>
+                <div class="part" id="part-head" style="
+                    position: absolute; top: 42px; left: 121px;
+                    width: 34px; height: 34px;
+                    border: 4px solid #f04747;
+                    border-radius: 50%;
+                    background: transparent;
+                    display: none;
+                "></div>
+                <div class="part" id="part-body" style="
+                    position: absolute; top: 76px; left: 136px;
+                    width: 4px; height: 70px;
+                    background: #f04747;
+                    display: none;
+                "></div>
+                <div class="part" id="part-left-arm" style="
+                    position: absolute; top: 86px; left: 106px;
+                    width: 32px; height: 4px;
+                    background: #f04747;
+                    transform: rotate(-30deg);
+                    transform-origin: right center;
+                    display: none;
+                "></div>
+                <div class="part" id="part-right-arm" style="
+                    position: absolute; top: 86px; left: 138px;
+                    width: 32px; height: 4px;
+                    background: #f04747;
+                    transform: rotate(30deg);
+                    transform-origin: left center;
+                    display: none;
+                "></div>
+                <div class="part" id="part-left-leg" style="
+                    position: absolute; top: 142px; left: 106px;
+                    width: 32px; height: 4px;
+                    background: #f04747;
+                    transform: rotate(30deg);
+                    transform-origin: right center;
+                    display: none;
+                "></div>
+                <div class="part" id="part-right-leg" style="
+                    position: absolute; top: 142px; left: 138px;
+                    width: 32px; height: 4px;
+                    background: #f04747;
+                    transform: rotate(-30deg);
+                    transform-origin: left center;
+                    display: none;
+                "></div>
+            </div>
+        `;
+        gameContent.insertAdjacentHTML('afterbegin', drawingHtml);
+    }
+}
+
+function updateHangmanDrawing(mistakes) {
+    const bodyParts = ['head', 'body', 'left-arm', 'right-arm', 'left-leg', 'right-leg'];
+    bodyParts.forEach((part, index) => {
+        const el = document.getElementById(`part-${part}`);
+        if (el) {
+            el.style.display = (mistakes > index) ? 'block' : 'none';
+        }
+    });
+}
+
 async function startGame() {
     const gameContent = document.getElementById('game-content');
     gameContent.style.display = 'block';
@@ -25,6 +103,9 @@ async function startGame() {
     hintBtn.style.display = 'inline-block';
     hintBtn.disabled = false;
     hintBtn.textContent = '💡 Segítség';
+
+    initHangmanDrawing();
+    document.querySelectorAll('.part').forEach(p => p.style.display = 'none');
 
     const difficulty = document.getElementById('difficulty').value;
 
@@ -83,6 +164,7 @@ async function guess(letter, btn) {
         if (data.display) {
             document.getElementById('word-display').textContent = data.display.split('').join(' ').trim();
             document.getElementById('mistakes').textContent = `Hibák: ${data.mistakes} / ${data.maxMistakes}`;
+            updateHangmanDrawing(data.mistakes);
 
             const msgEl = document.getElementById('message');
             msgEl.textContent = data.message;
@@ -125,6 +207,7 @@ async function useHint() {
 
         document.getElementById('word-display').textContent = data.display.split('').join(' ').trim();
         document.getElementById('mistakes').textContent = `Hibák: ${data.mistakes} / ${data.maxMistakes}`;
+        updateHangmanDrawing(data.mistakes);
 
         const msgEl = document.getElementById('message');
         msgEl.textContent = data.message;
