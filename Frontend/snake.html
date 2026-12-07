@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake | Minigames</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SNAKE <span class="accent">PRO.</span></h1>
+            <a href="index.html" class="btn-secondary">← Vissza a főoldalra</a>
+        </header>
+
+        <main>
+            <div class="controls">
+                <p>Pontszám: <span id="score">0</span></p>
+                <button id="start-btn" class="btn-primary" onclick="startGame()">Új játék indítása</button>
+                <p id="message" class="message">Nyomd meg az "Új játék" gombot!</p>
+            </div>
+
+            <div id="game-content" style="display: none; text-align: center;">
+                <canvas id="snakeCanvas" width="400" height="400"></canvas>
+                <p class="instructions">Irányítás: Nyilak (← ↑ → ↓) vagy W A S D</p>
+            </div>
+        </main>
+    </div>
+    <script src="snake.js"></script>
+</body>
+</html>
