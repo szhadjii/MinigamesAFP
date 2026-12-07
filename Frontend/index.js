@@ -1,4 +1,3 @@
-// Amikor egy játék elkészül, a "page" mezőjébe be kell írni az oldalának nevét.
 const games = [
   {
     id: "tictactoe",
@@ -12,7 +11,6 @@ const games = [
     description: "Találd ki a szót, mielőtt elfogynak a próbálkozásaid.",
     page: "hangman.html",
   },
-
   {
     id: "typing",
     name: "Gépelős játék",
@@ -26,7 +24,7 @@ const games = [
     page: "quiz.html",
   },
   {
-    id: "number_guess",
+    id: "number",
     name: "Számkitaláló",
     description: "Találd ki a gondolt számot minél kevesebb tippből.",
     page: "number_guess.html",
@@ -36,6 +34,12 @@ const games = [
     name: "Kő-papír-olló",
     description: "Öt körös meccs a gép ellen. Győzelem 10, döntetlen 3 pont.",
     page: "rps.html",
+  },
+  {
+    id: "snake",
+    name: "Snake",
+    description: "Irányítsd a kígyót, egyél minél többet, és ne ütközz!",
+    page: "snake.html",
   },
 ];
 
