@@ -3,7 +3,6 @@
 redirectOn401 = true;
 
 // A scores táblában használt játékazonosító = a backend GAME állandója (Games/number_guess.py).
-// FIGYELEM: az index.js-ben a Számkitaláló azonosítója "number"; a kettőnek egyeznie kell.
 const GAME_ID = "number_guess";
 
 const LEVEL_NAMES = { easy: "könnyű", medium: "közepes", hard: "nehéz" };
