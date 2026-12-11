@@ -1,43 +1,79 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Akasztófa | Minigames</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akasztófa</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="hangman.css">
+  <script src="theme.js"></script>
 </head>
 <body>
-    <!-- Akasztófa játék felület --> 
-    <div class="container">
-        <header>
-            <h1>HANGMAN <span class="accent">PRO.</span></h1>
-            <a href="index.html" class="btn-secondary">← Vissza a főoldalra</a>
-        </header>
-
-        <main>
-            <div class="controls">
-                <label for="difficulty">Nehézség:</label>
-                <select id="difficulty">
-                    <option value="easy">Könnyű</option>
-                    <option value="medium" selected>Közepes</option>
-                    <option value="hard">Nehéz</option>
-                </select>
-                
-                <button id="start-btn" class="btn-primary" onclick="startGame()">Új játék indítása</button>
-                
-                <!-- ÚJ SEGÍTSÉG GOMB -->
-                <button id="hint-btn" class="btn-secondary" onclick="useHint()" style="display: none;">💡 Segítség</button>
-            </div>
-
-            <div id="game-content" style="display: none;" tabindex="0">
-                <p id="hint" class="hint"></p>
-                <p id="word-display" class="word-display">_ _ _ _ _</p>
-                <p id="message" class="message"></p>
-                <p id="mistakes" class="mistakes">Hibák: 0 / 6</p>
-                <div id="keyboard" class="keyboard"></div>
-            </div>
-        </main>
+  <header>
+    <a href="/">Játékgyűjtemény</a>
+    <div>
+      <button id="theme-btn" type="button">Sötét mód</button>
+      <span>Bejelentkezve: <b id="username"></b></span>
+      <button id="logout-btn" type="button">Kijelentkezés</button>
     </div>
-    <script src="hangman.js"></script>
+  </header>
+
+  <main>
+    <h1>Akasztófa</h1>
+
+    <div class="settings">
+      <label for="difficulty">Nehézség:</label>
+      <select id="difficulty">
+        <option value="easy">Könnyű</option>
+        <option value="medium" selected>Közepes</option>
+        <option value="hard">Nehéz</option>
+      </select>
+
+      <button id="start-btn" type="button" class="primary">Új játék</button>
+      <button id="hint-btn" type="button" hidden>Segítség</button>
+    </div>
+
+    <p id="message" aria-live="polite"></p>
+    <p id="error" class="error" hidden></p>
+
+    <div id="game" class="box" hidden>
+      <div class="gallows-wrap">
+        <svg class="gallows" viewBox="0 0 200 260" role="img" aria-label="Akasztófa rajz">
+          <g class="frame">
+            <line x1="10" y1="250" x2="110" y2="250"/>
+            <line x1="50" y1="250" x2="50" y2="20"/>
+            <line x1="50" y1="20" x2="140" y2="20"/>
+            <line x1="140" y1="20" x2="140" y2="50"/>
+          </g>
+          <g class="man">
+            <circle id="part-head" cx="140" cy="68" r="18" hidden/>
+            <line id="part-body" x1="140" y1="86" x2="140" y2="150" hidden/>
+            <line id="part-left-arm" x1="140" y1="100" x2="115" y2="128" hidden/>
+            <line id="part-right-arm" x1="140" y1="100" x2="165" y2="128" hidden/>
+            <line id="part-left-leg" x1="140" y1="150" x2="118" y2="190" hidden/>
+            <line id="part-right-leg" x1="140" y1="150" x2="162" y2="190" hidden/>
+          </g>
+        </svg>
+        <img id="gameover-img" class="gameover-img" src="gameover.gif" alt="Vége a játéknak" hidden>
+      </div>
+
+      <p id="hint" class="hint"></p>
+      <p id="word-display" class="word-display"></p>
+      <p id="mistakes" class="mistakes"></p>
+      <div id="keyboard" class="keyboard"></div>
+    </div>
+
+    <div id="result" class="result" hidden>
+      <p id="result-text"></p>
+      <div id="result-detail" class="result-detail"></div>
+      <button id="again-btn" type="button" class="primary">Új játék</button>
+    </div>
+
+    <h2>Top 3</h2>
+    <div id="top3"></div>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="hangman.js"></script>
 </body>
 </html>
