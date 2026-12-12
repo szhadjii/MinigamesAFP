@@ -1,0 +1,104 @@
+/* Aknakereső – csak a játékspecifikus elemek; az alapok a közös style.css-ből jönnek. */
+
+:root {
+  --cell-size: 46px;
+  --mine-hidden: #b8c2cc;
+  --mine-hidden-hover: #c9d1d9;
+  --mine-open: #f4f6f8;
+  --mine-gap: #8b97a3;
+}
+
+:root[data-theme="dark"] {
+  --mine-hidden: #4a5560;
+  --mine-hidden-hover: #5a6672;
+  --mine-open: #1b1f24;
+  --mine-gap: #2b323a;
+}
+
+.mine-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+#flag-mode-btn[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.mine-help {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+
+/* Tábla */
+.mine-board {
+  display: grid;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px;
+  background: var(--mine-gap);
+  border-radius: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mine-cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: var(--mine-hidden);
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--text);
+}
+
+.mine-cell:hover:enabled {
+  background: var(--mine-hidden-hover);
+}
+
+.mine-cell:disabled {
+  cursor: default;
+}
+
+/* A közös button:hover szabályt a lenti állapotok felülírják, hogy a letiltott mezők ne változzanak. */
+.mine-cell:disabled:hover { background: var(--mine-hidden); }
+.mine-cell.open,
+.mine-cell.open:hover { background: var(--mine-open); }
+.mine-cell.exploded,
+.mine-cell.exploded:hover { background: var(--error-bg); }
+.mine-cell.wrong-flag,
+.mine-cell.wrong-flag:hover { background: var(--error-bg); color: var(--error-text); }
+
+/* Számok színei */
+.mine-cell.n1 { color: #1d4ed8; }
+.mine-cell.n2 { color: #15803d; }
+.mine-cell.n3 { color: #dc2626; }
+.mine-cell.n4 { color: #4338ca; }
+.mine-cell.n5 { color: #b45309; }
+.mine-cell.n6 { color: #0f766e; }
+.mine-cell.n7 { color: #374151; }
+.mine-cell.n8 { color: #6b7280; }
+
+:root[data-theme="dark"] .mine-cell.n1 { color: #7db3ff; }
+:root[data-theme="dark"] .mine-cell.n2 { color: #6ee7a0; }
+:root[data-theme="dark"] .mine-cell.n3 { color: #ff8a8a; }
+:root[data-theme="dark"] .mine-cell.n4 { color: #a5b4fc; }
+:root[data-theme="dark"] .mine-cell.n5 { color: #fbbf62; }
+:root[data-theme="dark"] .mine-cell.n6 { color: #5eead4; }
+:root[data-theme="dark"] .mine-cell.n7 { color: #d1d5db; }
+:root[data-theme="dark"] .mine-cell.n8 { color: #9ca3af; }
+
+@media (max-width: 420px) {
+  :root { --cell-size: 34px; }
+  .mine-cell { font-size: 16px; }
+}
