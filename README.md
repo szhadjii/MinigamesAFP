@@ -14,7 +14,8 @@ Ez a projekt egy egyetemi kurzus csapatmunkája.
 | Kvíz | 10 kérdés, kérdésenként négy válasz; a pont a helyes válaszok száma. |
 | Kő-papír-olló | Öt körös meccs a gép ellen. |
 | Számkitaláló | Találd ki a gondolt számot minél kevesebb tippből, három nehézségi szinten. |
-
+| Aknakereső | Találd meg a üres helyeket és ugy, hogy ne lépj aknára. |
+| Snake | Egyél minél többet a kigyóval |
 ## Főbb funkciók
 
 - Regisztráció, bejelentkezés és kijelentkezés
@@ -77,6 +78,6 @@ Frontend/
 ## Csapat
 
 Csapat: Szadai Dávid (Amóba, gépelős játék, dokumentáció)
-        Földházi Zsombor(kviz, számkitaláló, kő-papír-olló, dokumentáció)
-        Angyal Marcell(Tesztelő és Akasztófa,dokumentáció)
+        Földházi Zsombor(kviz, számkitaláló, kő-papír-olló,aknakereső, dokumentáció)
+        Angyal Marcell(Tesztelő és Akasztófa,Snake,dokumentáció)
         Oláh Károly(Tesztelő és Akasztófa,dokumentáció)
