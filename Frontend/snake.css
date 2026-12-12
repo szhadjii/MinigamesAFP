@@ -1,0 +1,37 @@
+/* Snake – csak az, amit a közös style.css nem tud.
+   A színek változók, mert a canvasra a JS rajzol, és onnan olvassa ki őket (snake.js: color()). */
+
+:root {
+  --snake-board: #52606d;
+  --snake-head: #8fe3d1;
+  --snake-body: #43b581;
+  --snake-food: #ff6b6b;
+}
+
+:root[data-theme="dark"] {
+  --snake-board: #0f1215;
+}
+
+#game {
+  text-align: center;
+}
+
+#snake-canvas {
+  display: block;
+  width: 400px;
+  max-width: 100%;      /* telefonon a rajzolt méret marad 400x400, csak kicsinyítve látszik */
+  height: auto;
+  margin: 0 auto;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+}
+
+.instructions {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.score {
+  margin-left: 12px;
+}

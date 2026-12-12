@@ -8,7 +8,7 @@ GAME_ID = "tictactoe"
 WIN_LENGTH = {3: 3, 5: 4}
 SIZES = tuple(WIN_LENGTH)
 GAMEMODES = ("ai", "two_player")
-DIFFICULTIES = ("easy", "medium")
+DIFFICULTIES = ("easy", "medium", "hard")
 DIRECTIONS = ((0, 1), (1, 0), (1, 1), (1, -1))
 
 # Játéklogika ----------------------------------------------------------------
@@ -170,6 +170,47 @@ def state():
 def _free_cells(game):
     return [(r, c) for r in range(game.size) for c in range(game.size) if game.table[r][c] == ""]
 
+def choose_hard_ai_move(game):
+    """
+    Minden szabad mezőt pontoz, és a maximum pontszámot választja.
+    Egy mező pontját azok a nyerő hosszúságú szakaszok adják, amelyeken áthalad:
+          - ha a szakaszban nincs ellenfél jele, támadás: annál többet ér, minél több saját jelem van benne
+          - ha a szakaszban nincs saját jelem, védekezés: annál többet ér, minél több ellenfél jel van benne
+          - ha mindkettő van benne, a szakasz holt, nem ér semmit
+    Egy pont = 10 ^ jelek száma.
+    """
+
+    size = game.size
+    length = WIN_LENGTH[size]
+    mine = game.next
+    theirs = "X" if mine == "O" else "O"
+    center = (size - 1) / 2
+    best_score = None
+    best_cells = []
+
+    for row, col in _free_cells(game):
+        score = 0
+        for dr, dc in DIRECTIONS:
+            for shift in range(length):
+                start_r, start_c = row - shift * dr, col - shift * dc
+                cells = [(start_r + i * dr, start_c + i * dc) for i in range(length)]
+                if not all(0 <= r < size and 0 <= c < size for r, c in cells):
+                    continue
+                signs = [game.table[r][c] for r, c in cells]
+                my_count = signs.count(mine)
+                their_count = signs.count(theirs)
+                if their_count == 0:
+                    score += 10 ** my_count
+                elif my_count == 0:
+                    score += 0.9 * 10 ** their_count
+        score -= 0.1 * (abs(row - center) + abs(col - center))
+        if best_score is None or score > best_score:
+            best_score, best_cells = score, [(row, col)]
+        elif score == best_score:
+            best_cells.append((row, col))
+    return random.choice(best_cells)
+
+
 def choose_ai_move(game):
     free_cells = _free_cells(game)
     match game.difficulty:
@@ -202,11 +243,8 @@ def choose_ai_move(game):
             near_mine = [cell for cell in free_cells if next_to_mine(*cell)]
             return random.choice(near_mine or free_cells)
 
+        case "hard":
+            return choose_hard_ai_move(game)
+
         case _:
             return None
-
-
-
-
-
-

@@ -1,288 +1,257 @@
-let sessionId = null;
-const hungarianAlphabet = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVWXYZ";
+// Akasztófa – a közös common.js (api, showUser, logout, showTop3) és a theme.js mellé.
+
+redirectOn401 = true;
+
+const GAME_ID = "hangman";
 const API_BASE = "/api/hangman";
+const ALPHABET = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVWXYZ";
+const BODY_PARTS = ["head", "body", "left-arm", "right-arm", "left-leg", "right-leg"];
+const POINTS_BY_MISTAKES = [100, 80, 60, 40, 20, 10, 0];
+
+const difficultySelect = document.getElementById("difficulty");
+const startBtn = document.getElementById("start-btn");
+const hintBtn = document.getElementById("hint-btn");
+const messageEl = document.getElementById("message");
+const errorEl = document.getElementById("error");
+const gameEl = document.getElementById("game");
+const gameOverImg = document.getElementById("gameover-img");
+const hintEl = document.getElementById("hint");
+const wordEl = document.getElementById("word-display");
+const mistakesEl = document.getElementById("mistakes");
+const keyboardEl = document.getElementById("keyboard");
+const resultEl = document.getElementById("result");
+const resultTextEl = document.getElementById("result-text");
+const resultDetailEl = document.getElementById("result-detail");
+const againBtn = document.getElementById("again-btn");
+const top3El = document.getElementById("top3");
+
+let sessionId = null;
+let finished = true;   // amíg nincs folyamatban játék, a tippelés le van tiltva
+let busy = false;
+
+
+function errorText(status, data) {
+  if (status === 0) return "A szerver nem érhető el.";
+  if (data && typeof data.error === "string" && data.error !== "") return data.error;
+  return "Ismeretlen hiba történt. Próbáld újra.";
+}
+
+function showError(text) {
+  errorEl.textContent = text;
+  errorEl.hidden = false;
+}
+
+function clearError() {
+  errorEl.textContent = "";
+  errorEl.hidden = true;
+}
+
+function setMessage(text, kind) {
+  messageEl.textContent = text;
+  messageEl.className = kind || "";   // "ok" vagy "bad" (hangman.css), különben alap szín
+}
+
 
 function calculatePoints(mistakes) {
-    if (mistakes === 0) return 100;
-    if (mistakes === 1) return 80;
-    if (mistakes === 2) return 60;
-    if (mistakes === 3) return 40;
-    if (mistakes === 4) return 20;
-    if (mistakes === 5) return 10;
-    return 0;
+  return POINTS_BY_MISTAKES[Math.min(mistakes, POINTS_BY_MISTAKES.length - 1)];
 }
 
-function initHangmanDrawing() {
-    const gameContent = document.getElementById('game-content');
-    if (!gameContent) return;
-
-    if (!document.getElementById('hangman-drawing')) {
-        const drawingHtml = `
-            <div class="hangman-drawing" id="hangman-drawing" style="
-                position: relative;
-                width: 220px;
-                height: 280px;
-                margin: 20px auto;
-            ">
-                <div style="position: absolute; bottom: 0; left: 0; width: 100px; height: 8px; background: #8B5A2B; border-radius: 4px;"></div>
-                <div style="position: absolute; bottom: 8px; left: 44px; width: 12px; height: 230px; background: #8B5A2B; border-radius: 4px;"></div>
-                <div style="position: absolute; top: 0; left: 44px; width: 100px; height: 12px; background: #8B5A2B; border-radius: 4px;"></div>
-                <div style="position: absolute; top: 12px; left: 136px; width: 4px; height: 30px; background: #d4af37;"></div>
-                <div class="part" id="part-head" style="
-                    position: absolute; top: 42px; left: 121px;
-                    width: 34px; height: 34px;
-                    border: 4px solid #f04747;
-                    border-radius: 50%;
-                    background: transparent;
-                    display: none;
-                "></div>
-                <div class="part" id="part-body" style="
-                    position: absolute; top: 76px; left: 136px;
-                    width: 4px; height: 70px;
-                    background: #f04747;
-                    display: none;
-                "></div>
-                <div class="part" id="part-left-arm" style="
-                    position: absolute; top: 86px; left: 106px;
-                    width: 32px; height: 4px;
-                    background: #f04747;
-                    transform: rotate(-30deg);
-                    transform-origin: right center;
-                    display: none;
-                "></div>
-                <div class="part" id="part-right-arm" style="
-                    position: absolute; top: 86px; left: 138px;
-                    width: 32px; height: 4px;
-                    background: #f04747;
-                    transform: rotate(30deg);
-                    transform-origin: left center;
-                    display: none;
-                "></div>
-                <div class="part" id="part-left-leg" style="
-                    position: absolute; top: 142px; left: 106px;
-                    width: 32px; height: 4px;
-                    background: #f04747;
-                    transform: rotate(30deg);
-                    transform-origin: right center;
-                    display: none;
-                "></div>
-                <div class="part" id="part-right-leg" style="
-                    position: absolute; top: 142px; left: 138px;
-                    width: 32px; height: 4px;
-                    background: #f04747;
-                    transform: rotate(-30deg);
-                    transform-origin: left center;
-                    display: none;
-                "></div>
-            </div>
-        `;
-        gameContent.insertAdjacentHTML('afterbegin', drawingHtml);
-    }
+function showWord(display) {
+  wordEl.textContent = display.split("").join(" ");
 }
 
-function updateHangmanDrawing(mistakes) {
-    const bodyParts = ['head', 'body', 'left-arm', 'right-arm', 'left-leg', 'right-leg'];
-    bodyParts.forEach((part, index) => {
-        const el = document.getElementById(`part-${part}`);
-        if (el) {
-            el.style.display = (mistakes > index) ? 'block' : 'none';
-        }
-    });
+function showMistakes(count, max) {
+  mistakesEl.textContent = "Hibák: " + count + " / " + max;
+  BODY_PARTS.forEach((part, index) => {
+    // a hidden attribútum SVG elemen is elrejt (a style.css [hidden] szabálya miatt)
+    document.getElementById("part-" + part).toggleAttribute("hidden", count <= index);
+  });
 }
 
-function showGameOverImage() {
-    const drawing = document.getElementById('hangman-drawing');
-    if (drawing && !document.getElementById('gameover-img')) {
-        const img = document.createElement('img');
-        img.id = 'gameover-img';
-        img.src = 'gameover.gif';
-        img.alt = 'Game Over';
-        img.style.cssText = 'position: absolute; top: 40px; left: 65%; transform: translateX(-50%); width: 150px; height: auto; z-index: 10;';
-        drawing.appendChild(img);
-    }
+function resetDrawing() {
+  BODY_PARTS.forEach((part) => {
+    document.getElementById("part-" + part).setAttribute("hidden", "");
+  });
 }
+
+function buildKeyboard() {
+  keyboardEl.innerHTML = "";
+  for (const letter of ALPHABET) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "key";
+    button.textContent = letter;
+    button.addEventListener("click", () => guess(letter, button));
+    keyboardEl.appendChild(button);
+  }
+}
+
+function disableKeyboard() {
+  keyboardEl.querySelectorAll(".key").forEach((key) => { key.disabled = true; });
+}
+
+
+function finishRound(data) {
+  finished = true;
+  disableKeyboard();
+  hintBtn.hidden = true;
+
+  const points = calculatePoints(data.mistakes);
+  resultTextEl.textContent = data.won ? "Nyertél!" : "Vesztettél!";
+  resultDetailEl.textContent = "";
+
+  if (!data.won && data.target_word) {
+    const word = document.createElement("div");
+    word.textContent = "A helyes szó: ";
+    const bold = document.createElement("b");
+    bold.textContent = data.target_word;
+    word.appendChild(bold);
+    resultDetailEl.appendChild(word);
+  }
+  const score = document.createElement("div");
+  score.textContent = "Pontszám: " + points + " pont (" + data.mistakes + " hiba)";
+  resultDetailEl.appendChild(score);
+
+  gameOverImg.hidden = data.won;
+  resultEl.hidden = false;
+  setMessage("", "");
+  showTop3(GAME_ID, top3El);
+}
+
+// A szerver a tipp eredményét szövegben adja vissza ("Helyes ...", "...már tippelted..."),
+// ezért ezt a szöveget vizsgáljuk. (Törékeny: ha a backend egyszer külön jelzést ad, azt érdemes használni.)
+function applyAnswer(data) {
+  showWord(data.display);
+  showMistakes(data.mistakes, data.maxMistakes);
+  if (data.finished) {
+    finishRound(data);
+  }
+}
+
 
 async function startGame() {
-    const gameContent = document.getElementById('game-content');
-    gameContent.style.display = 'block';
-    gameContent.focus();
+  if (busy) return;
+  busy = true;
+  clearError();
+  // a régi kör azonnal megszűnik, a szó generálása másodpercekig is tarthat
+  finished = true;
+  disableKeyboard();
+  hintBtn.hidden = true;
+  resetDrawing();
+  resultEl.hidden = true;
+  gameOverImg.hidden = true;
+  setMessage("Szó generálása...", "");
+  startBtn.disabled = true;
+  againBtn.disabled = true;
 
-    document.getElementById('start-btn').style.display = 'none';
-    document.getElementById('message').textContent = 'Szó generálása...';
-    document.getElementById('message').style.color = '#69E3CC';
+  const result = await api(API_BASE + "/start?difficulty=" + difficultySelect.value, "POST");
 
-    const hintBtn = document.getElementById('hint-btn');
-    hintBtn.style.display = 'inline-block';
-    hintBtn.disabled = false;
-    hintBtn.textContent = '💡 Segítség';
+  busy = false;
+  startBtn.disabled = false;
+  againBtn.disabled = false;
 
-    initHangmanDrawing();
-    document.querySelectorAll('.part').forEach(p => p.style.display = 'none');
+  if (!result.ok) {
+    gameEl.hidden = true;
+    setMessage("", "");
+    showError(errorText(result.status, result.data));
+    return;
+  }
 
-    const oldImg = document.getElementById('gameover-img');
-    if (oldImg) oldImg.remove();
+  const data = result.data;
+  sessionId = data.sessionId;
+  finished = false;
 
-    const difficulty = document.getElementById('difficulty').value;
-
-    try {
-        const res = await fetch(`${API_BASE}/start?difficulty=${difficulty}`, { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Hiba a játék indításakor.');
-
-        sessionId = data.sessionId;
-        document.getElementById('hint').textContent = `💡 Tipp: ${data.hint}`;
-        document.getElementById('mistakes').textContent = `Hibák: 0 / ${data.maxMistakes}`;
-        document.getElementById('word-display').textContent = "_ ".repeat(data.wordLength).trim();
-        document.getElementById('keyboard').innerHTML = '';
-
-        renderKeyboard();
-        document.getElementById('message').textContent = 'Válassz egy betűt!';
-        document.getElementById('message').style.color = '#69E3CC';
-    } catch (e) {
-        document.getElementById('message').textContent = e.message;
-        document.getElementById('message').style.color = '#F04747';
-        document.getElementById('start-btn').style.display = 'inline-block';
-        hintBtn.style.display = 'none';
-    }
+  hintEl.textContent = "Tipp: " + data.hint;
+  showWord(Array(data.wordLength).fill("_").join(""));
+  showMistakes(0, data.maxMistakes);
+  buildKeyboard();
+  gameEl.hidden = false;
+  hintBtn.hidden = false;
+  hintBtn.disabled = false;
+  hintBtn.textContent = "Segítség";
+  setMessage("Válassz egy betűt!", "");
 }
 
-function renderKeyboard() {
-    const kb = document.getElementById('keyboard');
-    for (const ch of hungarianAlphabet) {
-        const btn = document.createElement('button');
-        btn.className = 'key';
-        btn.textContent = ch;
-        btn.onclick = () => guess(ch, btn);
-        kb.appendChild(btn);
-    }
-}
+async function guess(letter, button) {
+  if (finished || sessionId === null) return;
+  clearError();
+  button.disabled = true;
 
-async function guess(letter, btn) {
-    if (!sessionId) return;
-    btn.disabled = true;
+  const url = API_BASE + "/guess?sessionId=" + sessionId + "&letter=" + encodeURIComponent(letter);
+  const result = await api(url, "POST");
 
-    try {
-        const res = await fetch(`${API_BASE}/guess?sessionId=${sessionId}&letter=${encodeURIComponent(letter)}`, {
-            method: 'POST'
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error);
+  if (!result.ok) {
+    button.disabled = false;   // újra lehet próbálni
+    showError(errorText(result.status, result.data));
+    return;
+  }
 
-        if (data.message.includes('Helyes')) {
-            btn.classList.add('correct');
-        } else if (data.message.includes('már tippelted')) {
-            btn.classList.add('disabled-key');
-        } else {
-            btn.classList.add('wrong');
-        }
-
-        if (data.display) {
-            document.getElementById('word-display').textContent = data.display.split('').join(' ').trim();
-            document.getElementById('mistakes').textContent = `Hibák: ${data.mistakes} / ${data.maxMistakes}`;
-            updateHangmanDrawing(data.mistakes);
-
-            const msgEl = document.getElementById('message');
-            msgEl.textContent = data.message;
-            msgEl.style.color = data.message.includes('Helyes') ? '#69E3CC' : '#F04747';
-
-            if (data.finished) {
-                const points = calculatePoints(data.mistakes);
-
-                if (data.won) {
-                    msgEl.innerHTML = `🎉 Nyertél!<br>Pontszám: <strong>${points} pont</strong> (${data.mistakes} hiba)`;
-                    msgEl.style.color = '#43B581';
-                } else {
-                    const targetWordText = data.target_word ? `<br>A helyes szó: <strong>${data.target_word}</strong>` : '';
-                    msgEl.innerHTML = `💀 Vesztettél!${targetWordText}<br>Pontszám: <strong>${points} pont</strong> (${data.mistakes} hiba)`;
-                    msgEl.style.color = '#F04747';
-                    showGameOverImage();
-                }
-
-                document.querySelectorAll('.key').forEach(b => b.disabled = true);
-                document.getElementById('start-btn').style.display = 'inline-block';
-                document.getElementById('start-btn').textContent = 'Új játék';
-                document.getElementById('hint-btn').style.display = 'none';
-            }
-        }
-    } catch (e) {
-        document.getElementById('message').textContent = 'Hiba történt a tippelés során.';
-        document.getElementById('message').style.color = '#F04747';
-    }
+  const data = result.data;
+  if (data.message.includes("Helyes")) {
+    button.classList.add("correct");
+    setMessage(data.message, "ok");
+  }
+  else if (data.message.includes("már tippelted")) {
+    setMessage(data.message, "bad");
+  }
+  else {
+    button.classList.add("wrong");
+    setMessage(data.message, "bad");
+  }
+  applyAnswer(data);
 }
 
 async function useHint() {
-    if (!sessionId) return;
+  if (finished || sessionId === null) return;
+  clearError();
+  hintBtn.disabled = true;
 
-    const hintBtn = document.getElementById('hint-btn');
-    hintBtn.disabled = true;
+  const result = await api(API_BASE + "/hint?sessionId=" + sessionId, "POST");
 
-    try {
-        const res = await fetch(`${API_BASE}/hint?sessionId=${sessionId}`, { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error);
+  if (!result.ok) {
+    hintBtn.disabled = false;
+    showError(errorText(result.status, result.data));
+    return;
+  }
 
-        document.getElementById('word-display').textContent = data.display.split('').join(' ').trim();
-        document.getElementById('mistakes').textContent = `Hibák: ${data.mistakes} / ${data.maxMistakes}`;
-        updateHangmanDrawing(data.mistakes);
-
-        const msgEl = document.getElementById('message');
-        msgEl.textContent = data.message;
-        msgEl.style.color = '#69E3CC';
-
-        if (data.finished) {
-            const points = calculatePoints(data.mistakes);
-
-            if (data.won) {
-                msgEl.innerHTML = `🎉 Nyertél!<br>Pontszám: <strong>${points} pont</strong> (${data.mistakes} hiba)`;
-                msgEl.style.color = '#43B581';
-            } else {
-                const targetWordText = data.target_word ? `<br>A helyes szó: <strong>${data.target_word}</strong>` : '';
-                msgEl.innerHTML = `💀 Vesztettél!${targetWordText}<br>Pontszám: <strong>${points} pont</strong> (${data.mistakes} hiba)`;
-                msgEl.style.color = '#F04747';
-                showGameOverImage();
-            }
-
-            document.querySelectorAll('.key').forEach(b => b.disabled = true);
-            document.getElementById('start-btn').style.display = 'inline-block';
-            document.getElementById('start-btn').textContent = 'Új játék';
-            document.getElementById('hint-btn').style.display = 'none';
-        } else {
-            hintBtn.textContent = 'Segítség használva';
-        }
-    } catch (e) {
-        document.getElementById('message').textContent = e.message;
-        document.getElementById('message').style.color = '#F04747';
-    }
+  const data = result.data;
+  setMessage(data.message, "ok");
+  applyAnswer(data);
+  if (!data.finished) {
+    hintBtn.textContent = "Segítség használva";
+  }
 }
 
-document.addEventListener('keydown', function(event) {
-    const gameContent = document.getElementById('game-content');
-    if (!gameContent || gameContent.style.display === 'none') {
-        return; 
-    }
 
-    const key = event.key.toUpperCase();
+// Fizikai billentyűzet: a betű megnyomása ugyanaz, mintha a gombra kattintanánk.
+document.addEventListener("keydown", (event) => {
+  if (finished || gameEl.hidden) return;
+  if (event.ctrlKey || event.altKey || event.metaKey) return;   // pl. Ctrl+R ne tippeljen
+  const tag = event.target.tagName;
+  if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
 
-    if (key.length === 1 && hungarianAlphabet.includes(key)) {
-        const buttons = document.querySelectorAll('#keyboard button');
-        let targetButton = null;
+  const letter = event.key.toUpperCase();
+  if (event.key.length !== 1 || !ALPHABET.includes(letter)) return;
 
-        buttons.forEach(btn => {
-            if (btn.textContent.trim().toUpperCase() === key) {
-                targetButton = btn;
-            }
-        });
-
-        if (targetButton && !targetButton.disabled) {
-            targetButton.click();
-            event.preventDefault(); 
-        }
-    }
+  const button = [...keyboardEl.querySelectorAll(".key")].find((key) => key.textContent === letter);
+  if (button && !button.disabled) {
+    button.click();
+    event.preventDefault();
+  }
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-    const gameContent = document.getElementById('game-content');
-    if (gameContent) {
-        gameContent.setAttribute('tabindex', '0');
-    }
-});
+startBtn.addEventListener("click", startGame);
+againBtn.addEventListener("click", startGame);
+hintBtn.addEventListener("click", useHint);
+document.getElementById("logout-btn").addEventListener("click", logout);
+
+async function init() {
+  const me = await showUser();
+  if (!me.ok && me.status === 0) {
+    showError("A szerver nem érhető el.");
+    return;
+  }
+  showTop3(GAME_ID, top3El);
+}
+
+init();

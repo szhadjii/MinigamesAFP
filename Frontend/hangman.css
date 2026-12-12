@@ -1,0 +1,127 @@
+/* Akasztófa – csak az, amit a közös style.css nem tud.
+   A színek a style.css változói (--primary, --x-color, ...), így a sötét mód magától működik. */
+
+.gallows-wrap {
+  position: relative;
+  width: 200px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.gallows {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gallows line,
+.gallows circle {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.gallows .frame line {
+  stroke: var(--muted);
+  stroke-width: 8;
+}
+
+.gallows .man line,
+.gallows .man circle {
+  stroke: var(--x-color);
+  stroke-width: 5;
+}
+
+.gameover-img {
+  position: absolute;
+  top: 30px;
+  left: 62%;
+  transform: translateX(-50%);
+  width: 130px;
+  height: auto;
+}
+
+.hint {
+  color: var(--primary);
+  text-align: center;
+  margin: 10px 0;
+}
+
+.word-display {
+  font-size: 2.2rem;
+  font-weight: bold;
+  letter-spacing: 6px;
+  text-align: center;
+  margin: 20px 0;
+  word-break: break-word;
+}
+
+.mistakes {
+  color: var(--x-color);
+  font-weight: bold;
+  text-align: center;
+  margin: 8px 0;
+}
+
+#message {
+  text-align: center;
+  min-height: 1.5em;
+}
+
+#message.ok {
+  color: var(--info-text);
+}
+
+#message.bad {
+  color: var(--error-text);
+}
+
+.keyboard {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.key {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.key.correct {
+  background: var(--info-border);
+  border-color: var(--info-border);
+  color: white;
+}
+
+.key.wrong {
+  background: var(--error-border);
+  border-color: var(--error-border);
+  color: white;
+}
+
+.key:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* a már tippelt betűk színe maradjon jól látható */
+.key.correct:disabled,
+.key.wrong:disabled {
+  opacity: 1;
+}
+
+.result-detail {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 420px) {
+  .key {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+}
