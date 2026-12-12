@@ -8,7 +8,7 @@ import auth
 
 
 import scores
-from Games import tictactoe, typing_game, rock_paper_scissors, hangman, number_guess, quiz
+from Games import tictactoe, typing_game, rock_paper_scissors, hangman, number_guess, quiz, minesweeper
 from models import db
 from seed import seed_database
 from dotenv import load_dotenv
@@ -40,6 +40,7 @@ def create_app(test_config=None):
     app.register_blueprint(hangman.bp)
     app.register_blueprint(number_guess.bp)
     app.register_blueprint(quiz.bp)
+    app.register_blueprint(minesweeper.bp)
 
     @app.route("/")
     def index():
