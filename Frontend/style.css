@@ -312,19 +312,6 @@ ol {
 [hidden] {
   display: none !important;
 }
-/* A Snake oldal még ezeket használja (.message) */
-
-.message {
-  font-weight: bold;
-  min-height: 1.5em;
-  margin: 15px 0;
-  text-align: center;
-  color: var(--text);
-}
-
-.message.success { color: var(--info-text); }
-.message.error { color: var(--error-text); }
-
 .password-wrapper {
     display: flex;
     align-items: center;
@@ -353,19 +340,6 @@ ol {
 
 .toggle-password:focus {
     outline: none;
-}
-@media (max-width: 768px) {
-    .container {
-        padding: 20px 10px;
-    }
-}
-.btn-primary, .btn-secondary {
-    transition: all 0.2s ease;
-}
-
-.btn-primary:hover, .btn-secondary:hover {
-    transform: scale(1.05);
-    filter: brightness(1.1);
 }
 .data-table {
   width: 100%;
@@ -406,18 +380,4 @@ ol {
 #text span.current {
     animation: blink 1s infinite;
     border-bottom: 2px solid var(--primary);
-}
-canvas {
-    border: 4px solid #69E3CC;
-    border-radius: 8px;
-    box-shadow: 0 0 20px rgba(105, 227, 204, 0.5);
-    background: #1a1a2e;
-    display: block;
-    margin: 20px auto;
-}
-
-.instructions {
-    text-align: center;
-    color: #aaa;
-    margin-top: 10px;
 }

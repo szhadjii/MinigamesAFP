@@ -1,31 +1,41 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Snake | Minigames</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snake</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="snake.css">
+  <script src="theme.js"></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>SNAKE <span class="accent">PRO.</span></h1>
-            <a href="index.html" class="btn-secondary">← Vissza a főoldalra</a>
-        </header>
-
-        <main>
-            <div class="controls">
-                <p>Pontszám: <span id="score">0</span></p>
-                <button id="start-btn" class="btn-primary" onclick="startGame()">Új játék indítása</button>
-                <p id="message" class="message">Nyomd meg az "Új játék" gombot!</p>
-            </div>
-
-            <div id="game-content" style="display: none; text-align: center;">
-                <canvas id="snakeCanvas" width="400" height="400"></canvas>
-                <p class="instructions">Irányítás: Nyilak (← ↑ → ↓) vagy W A S D</p>
-            </div>
-        </main>
+  <header>
+    <a href="/">Játékgyűjtemény</a>
+    <div>
+      <button id="theme-btn" type="button">Sötét mód</button>
+      <span>Bejelentkezve: <b id="username"></b></span>
+      <button id="logout-btn" type="button">Kijelentkezés</button>
     </div>
-    <script src="snake.js"></script>
+  </header>
+
+  <main>
+    <h1>Snake</h1>
+
+    <div class="settings">
+      <button id="start-btn" type="button" class="primary">Új játék</button>
+      <span class="score">Pontszám: <b id="score">0</b></span>
+    </div>
+
+    <p id="message" aria-live="polite">Nyomd meg az „Új játék” gombot!</p>
+    <p id="error" class="error" hidden></p>
+
+    <div id="game" class="box" hidden>
+      <canvas id="snake-canvas" width="400" height="400" aria-label="Snake játéktér"></canvas>
+      <p class="instructions">Irányítás: nyilak vagy W A S D</p>
+    </div>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="snake.js"></script>
 </body>
 </html>
