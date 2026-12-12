@@ -36,6 +36,12 @@ const games = [
     page: "rps.html",
   },
   {
+    id: "minesweeper",
+    name: "Aknakereső",
+    description: "Találd meg a üres helyeket és ugy, hogy ne lépj aknára.",
+    page: "minesweeper.html"
+  },
+  {
     id: "snake",
     name: "Snake",
     description: "Irányítsd a kígyót, egyél minél többet, és ne ütközz!",
