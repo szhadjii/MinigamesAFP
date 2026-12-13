@@ -1,15 +1,26 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, g, request, jsonify
+from content_pool import pick_hangman_word
+from auth import login_required
+from scores import save_score
 import uuid
 import sys
 import os
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from content_pool import pick_hangman_word
+
 
 bp = Blueprint('hangman', __name__)
 hangman_sessions = {}
 
+POINTS_BY_MISTAKES = [100, 80, 60, 40, 20, 10, 0]
+
+def save_result(state):
+    points = POINTS_BY_MISTAKES[min(state["mistakes"], 6)] if state["won"] else 0
+    save_score(state["user_id"], "hangman", points, state["difficulty"],
+        {"won": state["won"], "mistakes": state["mistakes"]})
+
 @bp.route("/api/hangman/start", methods=["POST"])
+@login_required
 def start_game():
     difficulty = request.args.get("difficulty", "medium")
     word = pick_hangman_word(difficulty=difficulty)
@@ -23,7 +34,9 @@ def start_game():
         "mistakes": 0,
         "max_mistakes": 6,
         "finished": False,
-        "won": False
+        "won": False,
+        "user_id": g.user.id,
+        "difficulty": difficulty
     }
     return jsonify({
         "sessionId": session_id,
@@ -74,7 +87,9 @@ def guess_letter():
     }
 
     if state["finished"]:
+        save_result(state)
         response_data["target_word"] = state["word"]
+
 
     return jsonify(response_data)
 
@@ -119,6 +134,7 @@ def get_hint():
     }
 
     if state["finished"]:
+        save_result(state)
         response_data["target_word"] = state["word"]
 
     return jsonify(response_data)
