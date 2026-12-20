@@ -77,7 +77,8 @@ Frontend/
 
 ## Csapat
 
-Csapat: Szadai Dávid (Amóba, gépelős játék, dokumentáció)
-        Földházi Zsombor(kviz, számkitaláló, kő-papír-olló,aknakereső, dokumentáció)
-        Angyal Marcell(Tesztelő és Akasztófa,Snake,dokumentáció)
-        Oláh Károly(Tesztelő és Akasztófa,dokumentáció)
+Csapat: 
+  - Szadai Dávid (Amóba, gépelős játék, dokumentáció)
+  - Földházi Zsombor (kviz, számkitaláló, kő-papír-olló,aknakereső, dokumentáció)
+  - Angyal Marcell (Tesztelő és Akasztófa,Snake,dokumentáció)
+  - Oláh Károly (Tesztelő és Akasztófa,dokumentáció)
