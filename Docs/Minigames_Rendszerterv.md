@@ -313,3 +313,74 @@ A tartós adatok (felhasználók, pontszámok) SQLite adatbázisban tárolódnak
 | Folyamatban lévő játék | A játékfelület és az aktuális állapot (idő, hibák, tippek száma, állás, soron következő játékos, aktuális kérdés). |
 | Játék vége | Az eredmény és a szerzett pont megjelenítése, új játék lehetősége. |
 | Hibaállapot | Érvénytelen művelet vagy sikertelen tartalomgenerálás esetén rövid hibaüzenet. |
+
+# 7. Minőség, tesztelés és továbbfejlesztés
+
+### 7.1 Nem funkcionális követelmények
+
+| Követelmény | Leírás |
+|---|---|
+| Karbantarthatóság | A játékok külön modulokban élnek, a közös részek elkülönülnek, a frontend és a backend közös API-szerződéssel dolgozik. |
+| Tesztelhetőség | A játéklogikai modulok a végpontokon keresztül (curl vagy Postman) is kipróbálhatók; a tartalomgenerálás kézzel megadott (hamis) LLM-válaszokkal is kipróbálható, valódi API-hívás nélkül. |
+| Biztonság | A jelszavak hash-elve tárolódnak, a jogosultságot a szerver ellenőrzi, a pont csak szerveroldali kiértékelés után mentődik, az API-kulcs nem kerül a repositoryba. |
+| Teljesítmény | Localhost futtatás mellett a legtöbb válaszidő érzékelhetetlen; az LLM-es játékok indítása a készletből gyors. |
+| Használhatóság | Minden műveletre azonnali, egyértelmű vizuális visszajelzés érkezik. |
+
+### 7.2 Tesztelési terv (összefoglaló)
+
+| Tesztelt modul | Ellenőrzési szempontok |
+|---|---|
+| Amőba | Győzelmi kombinációk 3×3 és 5×5-ös táblán, érvénytelen lépések, döntetlen, a gépi ellenfél soha nem lép foglalt mezőre, mindhárom nehézségi szint, a két játékos mód győzelemszámlálója. |
+| Akasztófa | Helyes és hibás tippek, hibahatár, a segítség, győzelem és vereség, a szó nem jut el a klienshez a játék végéig. |
+| Gépelős játék | Sebesség- és pontosságszámítás, szerveroldali időmérés, szélsőségesen gyors eredmény és dupla beküldés elutasítása, a gépi ellenfél elleni győztes eldöntése, a gyakorló mód nem ment. |
+| Kvíz | 10 különböző kérdés, a helyes válasz nem jut el a klienshez a válaszig, helyes és helytelen válasz kiértékelése, pontszámítás, kétszer megválaszolt kérdés elutasítása. |
+| Kő-papír-olló | Mind a 9 választáspár kiértékelése, 5 körös meccs, a pontozás (10 / 3 / 0), érvénytelen választás elutasítása, pont mentése. |
+| Számkitaláló | Tippek kiértékelése, pontszámítás a tippek számából mindhárom szinten, határesetek. |
+| Aknakereső | Mindhárom nehézségi szint, az első lépés biztonsága, a 0 szomszédos aknás mezők kiterjedése, zászlózás, aknára lépés, győzelem és pontszámítás, érvénytelen koordináta elutasítása, top 3 szintenként. |
+| Snake | Bejelentkezés-ellenőrzés, indítás, irányítás, ételevés és pontszámítás, ütközés fallal és saját testtel, újraindítás. |
+| Tartalomgenerálás | Valódi szolgáltatóval és kézzel megadott, hamis LLM-válaszokkal: hibás JSON és érvénytelen tétel kiszűrése, az ellenőrzési szabályok, LLM-hiba (hiányzó kulcs, kapcsolat nélkül) esetén a tartalék tartalom használata, a készlet feltöltése. |
+| Felhasználókezelés és jogosultság | Regisztráció (foglalt név, rövid jelszó), hibás bejelentkezés, letiltott fiók, védett és admin végpontok elérése jogosultság nélkül, az admin végpontok működése. |
+| Pontszámok | Mentés csak befejezett játék után, a top 3 helyes sorrendje, a kétjátékos amőba eredményének nem mentése. |
+
+**Tesztelés módja és dokumentálása**
+
+| Szempont | Leírás |
+|---|---|
+| Tesztelés módja | A tesztelés kézi: böngészőben végigjátszott forgatókönyvek és a böngészőn kívüli API-hívások (curl vagy Postman). |
+| Hibák dokumentálása | A talált hibák a Bugriportban szerepelnek. |
+| Eredmények dokumentálása | A tesztelés eredményei a Tesztelési jegyzőkönyvben szerepelnek. |
+
+### 7.3 Kockázatok
+
+| Kockázat | Hatás | Kezelés |
+|---|---|---|
+| A csapattagok eltérő tapasztalata API- és adatbázis-fejlesztésben | Csúszás, félreértések a backend és a frontend határán | Közös API-dokumentáció, egyeztetett JSON-formátum és közös adatmodell. |
+| Nyolc játék, tartalomgenerálás és több fejlesztő egyidejű munkája | Nem egységes megvalósítás (pl. a Snake nem illeszkedik a pontmentéshez). | A közös alap (felhasználók, pontszámok, játékállapot) használata minden játéknál; a hiányosságok az ismert korlátok között szerepelnek (7.5). |
+| Pontszám-hamisítás | Torzított ranglista | Szerveroldali időmérés és kiértékelés, érvénytelen értékek elutasítása. |
+| Az LLM-szolgáltatás elérhetősége és korlátai (túlterheltség, 503-as hibák, ingyenes keret kérésszám-korlátja, késleltetés) | Az LLM-es játékok tartalma nem frissül, vagy lassan indulnak. | Memóriabeli készlet háttérben történő feltöltéssel, időkorlát és legfeljebb 3 próbálkozás, beépített tartalék tartalom; a modell és a szolgáltató .env fájlból cserélhető. |
+| Az LLM hibás vagy nem megfelelő tartalmat ad (pl. téves kvízválasz, értelmetlen szó) | Rossz játékélmény, igazságtalan pontszám | Formai ellenőrzés a válasz feldolgozásakor; a ténybeli helyességet nem lehet automatikusan ellenőrizni, ez ismert korlát. |
+| A tartalék tartalom véges, és a készlet memóriában él | LLM nélkül a tartalom gyorsan kimerül (a Kvíz egy futás alatt egyszer játszható). | A szolgáltatás elérhetőségének ellenőrzése a bemutató előtt, a tartalék bővíthetősége. |
+| Az admin fiók alapértelmezett adatai és a titkos kulcsok nem megfelelő kezelése | Jogosulatlan hozzáférés | Az admin adatok és a kulcsok a .env fájlból érkeznek, a .env nem kerül a repositoryba. |
+| Az adatbázis felépítésének menet közbeni változása | Átírások, adatvesztés | A séma korai rögzítése és közös felülvizsgálata. |
+| Böngésző-kompatibilitási eltérés | Eltérő megjelenés vagy hibás működés | Tesztelés több gyakori böngészőben (Chrome, Firefox, Edge). |
+
+### 7.4 Roadmap
+
+| Tervezett továbbfejlesztés | Leírás |
+|---|---|
+| Adminisztrációs felület | Adminisztrációs felület kialakítása az admin végpontokhoz. |
+| Snake pontmentése | Pontmentés és top 3 ranglista kialakítása a Snake játékhoz. |
+| Tartalomkezelés fejlesztése | A generált tartalom tartós tárolása és bővebb tartalék tartalom biztosítása. |
+| További játékok | Új játékok hozzáadása (pl. Memóriajáték, Wordle-szerű szójáték, 2048). |
+| Összesített ranglista | A játékok eredményeit összesítő ranglista kialakítása. |
+| Jelszó-visszaállítás | Jelszó-visszaállítás biztosítása e-mailen keresztül. |
+| Többjátékos mód | Hálózaton keresztüli többjátékos mód kialakítása. |
+
+### 7.5 Ismert korlátok
+
+| Korlát | Leírás |
+|---|---|
+| Snake pontmentése és ranglistája | A Snake kizárólag a böngészőben fut: nem ment pontot, nincs ranglistája (a főoldali top 3 doboza ezért hibaüzenetet mutat), és csak a frontend védi bejelentkezéssel. |
+| Tartalomkészlet tárolása | A tartalomkészlet a szerver memóriájában él, ezért újraindításkor üres; a beépített tartalék tartalom mennyisége véges. |
+| Kvíztartalom ellenőrzése | A kvíz tartalmának ténybeli helyességét a rendszer nem ellenőrzi. |
+| Adminisztrációs felület | Az adminisztrációs funkciókhoz nincs felület, csak API. |
