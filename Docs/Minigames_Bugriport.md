@@ -144,6 +144,20 @@ Ez a dokumentum folyamatosan bővülő hibalista: minden új hibához új kárty
 | **Javítás dátuma** | 2026.12.06. |
 | **Kapcsolódó teszteset** | TC-39 |
 
+| BUG-10 – Kvíz játékban a válaszlehetőségre kattintva „Érvénytelen kérés” hibaüzenet |  |
+|---|---|
+| **Leírás** | A kvíz játékban bármelyik válaszlehetőségre kattintva „Érvénytelen kérés” hibaüzenetet kapunk. |
+| **Reprodukálás lépései** | 1. Indítsd el az alkalmazást.<br>2. Jelentkezz be, ha nem vagy.<br>3. Indítsd el a kvíz játékot a főoldalon.<br>4. Válassz módot (és nehézségi fokot, ha szükséges).<br>5. Indíts új játékot.<br>6. Válassz ki egy válaszlehetőséget kattintással. |
+| **Elvárt viselkedés** | A válasz ellenőrzése után megkapjuk, hogy helyes választ adtunk-e vagy sem. |
+| **Tényleges viselkedés** | „Érvénytelen kérés” hibaüzenetet kapunk a válaszok alatt (400-as hibakód). |
+| **Súlyosság** | Kritikus |
+| **Érintett modul / fájl** | Frontend, quiz.js |
+| **Talált dátum / tesztelő** | 2026.12.06., Backend |
+| **Állapot** | Lezárva |
+| **Javítás leírása** | Az érintett fájlban a `sendAnswer` metódusban rossz változónév volt használva (`answer`), ezt javítottam `choice`-ra, amit az alkalmazás vár. |
+| **Javítás dátuma** | 2026.12.06. |
+| **Kapcsolódó teszteset** | TC-28 |
+
 
 
 ## 3. Új hiba felvétele (útmutató)
