@@ -116,6 +116,36 @@ Ez a dokumentum folyamatosan bővülő hibalista: minden új hibához új kárty
 | **Javítás dátuma** | 2026.11.28. |
 | **Kapcsolódó teszteset** | TC-20 |
 
+| BUG-08 – Kvíz: „Hiba történt” hibaüzenet |  |
+|---|---|
+| **Leírás** | A kvíz játék indításakor „Hiba történt” hibaüzenetet kapunk. |
+| **Reprodukálás lépései** | 1. Indítsd el az alkalmazást.<br>2. Jelentkezz be, ha nem vagy.<br>3. Indítsd el a kvíz játékot a főoldalon.<br>4. Válassz módot (és nehézségi fokot, ha szükséges).<br>5. Indíts új játékot. |
+| **Elvárt viselkedés** | A kvíz megkapja az LLM-től vagy a fallback kérdéseket és válaszokat, majd elindulnak a kvízkérdések. |
+| **Tényleges viselkedés** | „Hiba történt” hibaüzenetet kapunk. |
+| **Súlyosság** | Kritikus |
+| **Érintett modul / fájl** | Backend, quiz.py |
+| **Talált dátum / tesztelő** | 2026.11.29., Backend fejlesztő |
+| **Állapot** | Lezárva |
+| **Javítás leírása** | A `generated = content_generator.generate_quiz()` változó `generated = content_pool.pick_quiz_questions(count=QUESTION_COUNT)` értékre változott. |
+| **Javítás dátuma** | 2026.11.29. |
+| **Kapcsolódó teszteset** | TC-27 |
+
+| BUG-09 – Számkitalálónál nem jelenik meg a top 3 |  |
+|---|---|
+| **Leírás** | A főoldalon és a számkitaláló játékon belül nem jelennek meg a legmagasabb pontszámok. |
+| **Reprodukálás lépései** | 1. Indítsd el az alkalmazást.<br>2. Lépj be, ha szükséges.<br>3. A főoldalon ellenőrizd, hogy megjelenik-e a top 3 lista.<br>4. A játékon belül is ellenőrizd. |
+| **Elvárt viselkedés** | Megjelenik a top 3-as lista a legmagasabb pontszámokkal. |
+| **Tényleges viselkedés** | „Még nincs eredmény” üzenetet írja ki, mintha nem lenne elért pontszám. |
+| **Súlyosság** | Kisebb |
+| **Érintett modul / fájl** | Backend, scores.py és Frontend, index.js |
+| **Talált dátum / tesztelő** | 2026.12.06., Backend |
+| **Állapot** | Lezárva |
+| **Javítás leírása** | Az érintett fájlokban a „number” változót „number_guess”-re javítottam. |
+| **Javítás dátuma** | 2026.12.06. |
+| **Kapcsolódó teszteset** | TC-39 |
+
+
+
 ## 3. Új hiba felvétele (útmutató)
 
 Új hiba felvételekor:
