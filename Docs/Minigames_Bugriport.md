@@ -158,8 +158,23 @@ Ez a dokumentum folyamatosan bővülő hibalista: minden új hibához új kárty
 | **Javítás dátuma** | 2026.12.06. |
 | **Kapcsolódó teszteset** | TC-28 |
 
+| BUG-11 – Akasztófa: Nem ment pontszámot a játék végén |  |
+|---|---|
+| **Leírás** | Az akasztófa játék sikeres befejezés után nem menti el a pontszámot az adatbázisba. |
+| **Reprodukálás lépései** | 1. Indítsd el az alkalmazást.<br>2. Jelentkezz be, ha nem vagy.<br>3. Indítsd el az akasztófa játékot a főoldalon.<br>4. Válassz nehézségi fokot.<br>5. Indíts új játékot.<br>6. Nyerd meg a kört. |
+| **Elvárt viselkedés** | A megnyert kör után a hibák alapján értékelve kapunk egy pontot, ami az adatbázisba el lesz mentve, és ha ez a legjobb pontszámunk, akkor a top 3 lista frissül az eredménnyel. |
+| **Tényleges viselkedés** | A megnyert kör után a hibák alapján értékelve kapunk egy pontot, de ez nem mentődik el az adatbázisba, így a top 3 lista sem frissül. |
+| **Súlyosság** | Közepes |
+| **Érintett modul / fájl** | Backend, hangman.py |
+| **Talált dátum / tesztelő** | 2026.12.06., Backend fejlesztő |
+| **Állapot** | Lezárva |
+| **Javítás leírása** | Az említett Python-modulban nem volt megírva a pontmentés logikája, ezért a lehető legkevesebb kód módosításával implementáltam. |
+| **Javítás dátuma** | 2026.12.13. |
+| **Kapcsolódó teszteset** | TC-22 |
 
 
+
+-------------------------------------
 ## 3. Új hiba felvétele (útmutató)
 
 Új hiba felvételekor:
