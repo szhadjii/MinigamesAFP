@@ -102,6 +102,20 @@ Ez a dokumentum folyamatosan bővülő hibalista: minden új hibához új kárty
 | **Javítás dátuma** | 2026.11.27. |
 | **Kapcsolódó teszteset** | - |
 
+| BUG-07 – Akasztófa: „JSON.parse: unexpected character at line 1 column 1 of the JSON data” hibaüzenet |  |
+|---|---|
+| **Leírás** | Az akasztófa játékban új játék indításakor a fent említett hibaüzenetet kapjuk. |
+| **Reprodukálás lépései** | 1. Indítsd el az alkalmazást.<br>2. Jelentkezz be, ha nem vagy.<br>3. Indítsd el az akasztófa játékot a főoldalon.<br>4. Válassz módot (és nehézségi fokot, ha szükséges).<br>5. Indíts új játékot. |
+| **Elvárt viselkedés** | A játék kap az LLM-től egy szót, és ezt átadja a játékosnak, hogy találja ki. |
+| **Tényleges viselkedés** | „JSON.parse: unexpected character at line 1 column 1 of the JSON data” hibaüzenet jelenik meg a játék felületén. |
+| **Súlyosság** | Kritikus |
+| **Érintett modul / fájl** | Frontend, hangman.js; Backend, app.py, hangman.py |
+| **Talált dátum / tesztelő** | 2026.11.28., Backend fejlesztő |
+| **Állapot** | Lezárva |
+| **Javítás leírása** | A főbb hiba a backend-ben volt, regisztrálni kellett a játékot az app.py-ban, illetve a hangman.py-ban a hangman_bp Blueprint változó bp-re változott, hogy kompatibilis legyen az app.py modullal. |
+| **Javítás dátuma** | 2026.11.28. |
+| **Kapcsolódó teszteset** | TC-20 |
+
 ## 3. Új hiba felvétele (útmutató)
 
 Új hiba felvételekor:
