@@ -115,3 +115,91 @@ Kapcsolatok: egy felhasználóhoz több pontszám és több játékállapot tart
 ### 4.3 Tárolási stratégia
 
 A tartós adatok (felhasználók, pontszámok) SQLite adatbázisban tárolódnak, az SQLAlchemy-n keresztül. A folyamatban lévő játékok állapota a game_sessions táblában él (az Akasztófa kivételével), felhasználónként és játékonként; az LLM-es játékoknál a kiválasztott szöveg vagy a kvízkérdések (a helyes válaszokkal) is ebben az állapotban vannak. A generált játéktartalom készlete a szerver memóriájában él, ezért a szerver újraindításakor üres, és újra feltöltődik; a beépített tartalék tartalom addig is használható. A szerver leállítása után a mentett eredmények megmaradnak. A kétjátékos amőba győzelemszámlálója a Flask munkamenetben van, az adatbázisba nem kerül. A táblákat az alkalmazás az első indításkor automatikusan létrehozza.
+
+### 5. Komponens és szolgáltatástervezés
+
+#### 5.1 Modulok felelőssége
+
+| Fájl / modul | Felelősség | Fő elemek |
+|---|---|---|
+| app.py | Flask alkalmazás összeállítása | Blueprintek regisztrálása, konfiguráció, adatbázis inicializálása, a statikus frontend kiszolgálása |
+| models.py | Adatmodell | User, Score, GameSession osztályok (valamint a jelenleg nem használt Word, TypingText, QuizQuestion) |
+| auth.py | Hitelesítés | Regisztráció, bejelentkezés, kijelentkezés, bejelentkezést és admin jogot ellenőrző dekorátorok |
+| admin.py | Adminisztrációs API | Felhasználók listázása, szerepkör és letiltás módosítása, törlés; eredmények listázása és törlése; statisztika |
+| seed.py | Kezdőadatok | Az admin fiók létrehozása az első indításkor |
+| Games/tictactoe.py | Amőba | Tábla, lépés-validálás, győzelmi és döntetlen feltételek, gépi ellenfél (könnyű, közepes, nehéz) |
+| Games/hangman.py | Akasztófa | Szó kérése a készletből, tipp és segítség kiértékelése, hibaszámlálás (állapot a szerver memóriájában) |
+| Games/typing_game.py | Gépelős játék | Szövegválasztás, szerveroldali időmérés, sebesség és pontosság számítása, gépi ellenfél |
+| Games/quiz.py | Kvíz | Kérdések kérése a készletből, válaszlehetőségek keverése, válasz kiértékelése |
+| Games/rock_paper_scissors.py | Kő-papír-olló | Gép választásának sorsolása, kör és meccs kiértékelése, állás kezelése |
+| Games/number_guess.py | Számkitaláló | Szám sorsolása, tipp kiértékelése, pontszámítás |
+| Games/minesweeper.py | Aknakereső | Táblák és aknák kezelése, az első felfedéskor történő aknasorsolás, felfedés és zászlózás, időmérés, pontszámítás |
+| scores.py | Pontszámok | Eredmény mentése, top 3 lekérdezése, saját eredmények |
+| game_sessions.py | Játékállapot-kezelés | A folyamatban lévő játékok állapotának kezelése (aktív, befejezett, megszakított), a pont mentése a játék lezárásával |
+| content_pool.py | Tartalomkészlet | Memóriabeli készlet szavakhoz, szövegekhez és kvízkérdésekhez, háttérben történő feltöltés, a legutóbb használt elemek kizárása, tartalék tartalom |
+| content_generator.py | Tartalomgenerálás | Szolgáltatófüggetlen LLM-kapcsolat, kérés összeállítása, válasz feldolgozása és ellenőrzése, időkorlát és újrapróbálás |
+| fallback_content.json | Tartalék tartalom | Beépített szavak, szövegek és kvízkérdések LLM nélküli működéshez |
+| Frontend (HTML/CSS/JS) | Megjelenés és interakció | Főoldal, regisztrációs és bejelentkezési oldal, játékonkénti oldal és script (pl. rps.js, minesweeper.js, snake.js), közös stíluslap és téma |
+
+#### 5.2 API végpontok
+
+| Végpont | Metódus | Feladat |
+|---|---|---|
+| /auth/register | POST | Új felhasználó regisztrálása (felhasználónév, jelszó) |
+| /auth/login | POST | Bejelentkezés, munkamenet létrehozása |
+| /auth/logout | POST | Kijelentkezés |
+| /auth/me | GET | A bejelentkezett felhasználó adatai |
+| /tictactoe/new-game | POST | Új játék indítása (mód: gép ellen vagy két játékos, tábla mérete, gépi nehézségi szint) |
+| /tictactoe/turn | POST | Lépés fogadása és validálása; gép elleni módban a gépi válaszlépés visszaadása, befejezéskor a pont mentése |
+| /tictactoe/state | GET | Az aktuális tábla és játékállapot lekérdezése |
+| /api/hangman/start | POST | Új játék indítása (nehézségi szint paraméterrel), szó kérése a készletből, a szó hosszának visszaadásával |
+| /api/hangman/guess | POST | Betűtipp kiértékelése (sessionId és letter paraméterrel), hibák és állapot visszaadása |
+| /api/hangman/hint | POST | Segítség: egy még fel nem fedett betű felfedése hibapont nélkül |
+| /typing/start | POST | Kör indítása: szöveg kiválasztása, kezdési időbélyeg rögzítése, gép elleni módban a bot sebességének visszaadása |
+| /typing/finish | POST | A begépelt szöveg fogadása, idő és pontosság számítása, győztes eldöntése, eredmény mentése (gép elleni módban) |
+| /quiz/start | POST | Új játék indítása, 10 kérdés kiválasztása, az első kérdés visszaadása |
+| /quiz/current | GET | A folyamatban lévő kvíz aktuális kérdésének lekérdezése |
+| /quiz/answer | POST | Válasz kiértékelése, a helyes válasz és a következő kérdés visszaadása, befejezéskor a pont mentése |
+| /rps/start | POST | Új, 5 körös kő-papír-olló meccs indítása |
+| /rps/current | GET | A folyamatban lévő meccs állásának lekérdezése |
+| /rps/play | POST | Egy kör lejátszása: a játékos és a gép választása, a kör és a meccs állása, befejezéskor a pont mentése |
+| /number/start | POST | Új játék indítása, szám sorsolása a nehézségi szintnek megfelelő tartományból |
+| /number/current | GET | A folyamatban lévő játék állapotának lekérdezése |
+| /number/guess | POST | Tipp kiértékelése (kisebb / nagyobb / talált), találatkor a pont mentése |
+| /minesweeper/start | POST | Új játék indítása a választott nehézségi szinten (tábla méret és aknák száma a szinttől függ) |
+| /minesweeper/current | GET | A folyamatban lévő játék állapotának lekérdezése |
+| /minesweeper/reveal | POST | Egy mező felfedése (sor, oszlop); az első felfedéskor az aknák sorsolása; befejezéskor a pont mentése |
+| /minesweeper/flag | POST | Zászló ki- és bekapcsolása egy mezőn |
+| /scores/top | GET | Egy játék top 3 eredménye (paraméter: game, opcionálisan difficulty a szintenkénti listához) |
+| /scores/me | GET | A bejelentkezett felhasználó saját eredményei |
+| /admin/users | GET | Felhasználók listázása (csak admin) |
+| /admin/users/<id> | PATCH, DELETE | Szerepkör módosítása, letiltás és visszaengedés, törlés (csak admin) |
+| /admin/scores | GET, DELETE | Eredmények listázása (játék és felhasználó szerint szűrhető); egy eredmény vagy egy játék összes eredményének törlése (csak admin) |
+| /admin/stats | GET | Statisztika: játékonkénti játékszám, játékosok, átlagos és legjobb eredmény; felhasználók száma (csak admin) |
+
+#### 5.3 Játéklogika és számított értékek
+
+| Játék | Játéklogika és működés |
+|---|---|
+| Amőba | A tábla N×N mátrix (3×3 vagy 5×5). Győzelemhez 3×3-on 3, 5×5-ön 4 egymás melletti azonos jel kell. Minden érvényes lépés után a backend sorok, oszlopok és átlók vizsgálatával ellenőrzi a győzelmet. Döntetlen áll fenn, ha a tábla betelt és nincs győztes. Gép elleni módban a játékos az X és ő kezd. |
+| Amőba – gépi ellenfél | Könnyű szinten véletlen szabad mezőre lép; közepes szinten nyerni próbál, az ellenfél nyerését blokkolja, egyébként a középre vagy a saját jelei mellé lép; nehéz szinten felismeri a nyerő és blokkoló lépéseket, a többi mezőt heurisztikus szakaszpontozással értékeli, és a legjobb mezőt választja. |
+| Akasztófa | Induláskor a szerver szót kér a készletből. A szó hossza a nehézségi szinttől függ (könnyű: 4–6, közepes: 7–9, nehéz: 10–14 betű; alapértelmezés: közepes). A frontendnek csak a szó hosszát és az eltalált betűk helyét adja vissza. A hibás tippek száma 6-ra korlátozott, a határ elérésekor a játék véget ér. A segítség egy fel nem fedett betűt tár fel hibapont nélkül. |
+| Gépelős játék | A /typing/start szöveget választ a készletből (a szöveg hossza véletlenszerűen könnyű, közepes vagy nehéz: kb. 75, 150, illetve 250 karakter), majd a szerver időbélyeggel rögzíti a kezdést. A /typing/finish a szerver idejéből kiszámítja az eltelt időt, a gépelési sebességet (WPM = karakterek száma / 5 / eltelt percek) és a pontosságot (karakterenként a célszöveghez viszonyítva). |
+| Gépelős játék – gépi ellenfél | A bot sebessége a nehézségi szinttől függ (lassú: 25, közepes: 45, gyors: 70 WPM), körönként ±10%-os ingadozással. A szerver a szöveg hosszából kiszámolja a bot befejezési idejét, és az összehasonlítás alapján dönt a győztesről. A frontend a bot haladását az eltelt időből és a sebességből jeleníti meg, a végeredményt viszont mindig a szerver állapítja meg. Gyakorló módban nincs bot, az eredmény nem mentődik. |
+| Kvíz | A szerver 10 különböző kérdést kér a készletből (alapértelmezett nehézség: közepes). A kliens a kérdést és a négy válaszlehetőséget kapja meg, a szerver a válaszlehetőségek sorrendjét megkeveri. A helyes választ nem küldi el előre; a kiértékelést a backend végzi, és csak a válasz beérkezése után adja vissza a helyes választ. A pont a helyes válaszok száma. |
+| Kő-papír-olló | A meccs 5 körös. A játékos választását a kliens küldi, a gép választását a szerver egyenletes véletlennel sorsolja. A kő üti az ollót, az olló a papírt, a papír a követ. A nyert kör 10, a döntetlen 3, a vesztett kör 0 pontot ér, és a döntetlen kör is az 5 kör egyike. A meccs pontja a körök pontjainak összege. |
+| Számkitaláló | A szerver sorsolja és tárolja a gondolt számot a nehézségi szintnek megfelelő tartományból (könnyű: 1–50, közepes: 1–100, nehéz: 1–1000). Minden tippre kisebb / nagyobb / talált választ ad, számolja a tippeket, és a pont a tippek számából adódik. |
+| Aknakereső | Három szinttel rendelkezik: könnyű 5×5 (6 akna), közepes 7×7 (17 akna), nehéz 9×9 (40 akna). Az aknákat az első felfedéskor sorsolja a szerver úgy, hogy az első mező és szomszédai biztosan aknamentesek legyenek. A kliens a kész táblát számkódokkal kapja meg. A 0 szomszédos aknás mező felfedése a szomszédokra is továbbterjed. A győzelem feltétele az összes aknamentes mező felfedése, aknára lépés vereség. |
+| Snake | A böngészőben, 20×20-as rácson futó játék. A kígyó 100 ms-onként lép, nyilakkal vagy WASD billentyűkkel irányítható. A fal vagy a saját test elérése véget vet a játéknak. Minden megevett étel 10 pontot ér. A játék nem kommunikál a szerverrel, de a játékoldal betöltéskor ellenőrzi a bejelentkezést. |
+
+#### 5.4 Hibakezelés és visszajelzés
+
+| Eset | Működés |
+|---|---|
+| Bejelentkezés nélküli kérés | A védett végpontokon a backend 401 hibaüzenettel utasítja el a kérést. Az admin végpontok ugyanezt az üzenetet adják akkor is, ha a felhasználó nem admin. |
+| Érvénytelen kérés | Foglalt mező, tartományon kívüli koordináta vagy tipp, érvénytelen válasz- vagy választássorszám, illetve befejezett játékra érkező lépés esetén a backend hibaüzenetet ad vissza, a játékállapot pedig nem változik. |
+| Pontszám mentése | Egy játékmenethez pontszám csak egyszer, a befejezéskor menthető. A lezárt játékra érkező további kérést a szerver elutasítja. |
+| Regisztrációs és bejelentkezési hibák | Foglalt vagy szabálytalan hosszúságú felhasználónév, illetve túl rövid jelszó esetén érthető hibaüzenet érkezik. Hibás bejelentkezésnél a rendszer nem árulja el, hogy a felhasználónév vagy a jelszó volt hibás. |
+| LLM-hiba | Nem elérhető szolgáltatás, túlterheltség, kvótakorlát, időtúllépés, hiányzó kulcs vagy érvénytelen válasz esetén a generáló legfeljebb három próbálkozásig újrapróbálkozik, majd a beépített tartalék tartalomra vált. |
+| Tartalék tartalom hiánya | Csak akkor jelenik meg 503-as hibaüzenet, ha a készlet és a tartalék tartalom sem elegendő (például a kvíz tartalékából egy futás alatt csak egyszer lehet játszani). |
+| Hálózati vagy szerverhiba | A frontend felhasználóbarát hibaüzenetet jelenít meg a konzolhiba helyett. |
