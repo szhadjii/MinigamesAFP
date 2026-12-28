@@ -203,3 +203,113 @@ A tartós adatok (felhasználók, pontszámok) SQLite adatbázisban tárolódnak
 | LLM-hiba | Nem elérhető szolgáltatás, túlterheltség, kvótakorlát, időtúllépés, hiányzó kulcs vagy érvénytelen válasz esetén a generáló legfeljebb három próbálkozásig újrapróbálkozik, majd a beépített tartalék tartalomra vált. |
 | Tartalék tartalom hiánya | Csak akkor jelenik meg 503-as hibaüzenet, ha a készlet és a tartalék tartalom sem elegendő (például a kvíz tartalékából egy futás alatt csak egyszer lehet játszani). |
 | Hálózati vagy szerverhiba | A frontend felhasználóbarát hibaüzenetet jelenít meg a konzolhiba helyett. |
+
+# 6. Folyamatok és állapotátmenetek
+
+## 6.1 Regisztráció és bejelentkezés
+
+| Lépés | Folyamat |
+|---|---|
+| 1. | A vendég megnyitja a regisztrációs oldalt, és megadja a felhasználónevét (3–20 karakter) és a jelszavát (legalább 8 karakter). |
+| 2. | A frontend POST kérést küld az `/auth/register` végpontra. |
+| 3. | A backend ellenőrzi, hogy a felhasználónév szabad-e, és az adatok megfelelnek-e a szabályoknak, majd a jelszó hash-ét elmenti a users táblába. |
+| 4. | A felhasználó bejelentkezik (`/auth/login`); sikeres hitelesítés után a backend munkamenetet hoz létre. |
+| 5. | A frontend a főoldalra irányít, ahol a nyolc játék és (a pontot mentő játékoknál) a top 3 látható. |
+
+## 6.2 Játékmenet általános lefolyása
+
+| Lépés | Folyamat |
+|---|---|
+| 1. | A bejelentkezett felhasználó a főoldalon kiválasztja a játékot és a beállításait (pl. nehézségi szint, tábla mérete). |
+| 2. | A frontend a játék start végpontját hívja; a backend létrehozza az aktív játékállapotot a game_sessions táblában, és visszaadja a kezdő adatokat. |
+| 3. | A felhasználó lép, tippel, válaszol vagy választ; a frontend minden műveletet a megfelelő végpontra küld, a backend validálja és kiértékeli. |
+| 4. | A játék befejezésekor a backend kiszámolja a pontot, elmenti a scores táblába, lezárja az aktív játékállapotot, és visszaadja az eredményt. |
+| 5. | A frontend megjeleníti az eredményt és a frissített top 3-at, majd új játékot kínál fel. |
+
+## 6.3 Amőba gép ellen és két játékos módban
+
+| Lépés | Folyamat |
+|---|---|
+| 1. | Új játék indításakor a felhasználó kiválasztja a módot (gép ellen vagy két játékos), a tábla méretét és gép elleni módban a nehézségi szintet. |
+| 2. | A felhasználó lépése után a backend validálja a lépést, és kiértékeli a győzelmi és döntetlen feltételeket. |
+| 3. | Ha a játék folytatódik, gép elleni módban a gépi ellenfél kiszámítja és végrehajtja a lépését; a válasz mindkét lépést tartalmazza. |
+| 4. | Befejezéskor a rendszer győzelem esetén 1 pontot, vereségnél vagy döntetlennél 0 pontot ment. |
+| Kétjátékos mód | A két játékos felváltva lép ugyanazon a gépen; az eredményt a rendszer nem menti az adatbázisba, a győzelmek számát csak a felhasználó szerveroldali munkamenete tartja nyilván. |
+
+## 6.4 Gépelős kör
+
+| Lépés | Folyamat |
+|---|---|
+| 1. | A játékos kiválasztja a módot (gép ellen vagy gyakorlás) és a nehézségi szintet, majd elindítja a kört. |
+| 2. | A szerver kiválaszt egy szöveget a készletből, utána rögzíti a kezdési időt, és gép elleni módban visszaadja a bot sebességét. |
+| 3. | A játékos begépeli a szöveget; a frontend élő visszajelzést ad (helyes és hibás karakterek, a bot haladása). |
+| 4. | Befejezéskor a frontend elküldi a begépelt szöveget; a szerver az eltelt időből és a pontosságból kiszámolja az eredményt, gép elleni módban eldönti a győztest, és elmenti a pontot (gyakorló módban nem ment). |
+
+## 6.5 Kvíz
+
+| Lépés | Folyamat |
+|---|---|
+| 1. | A játékos új kvízt indít; a szerver 10 különböző kérdést választ a készletből. |
+| 2. | A frontend megjeleníti az első kérdést és a négy válaszlehetőséget (a helyes válasz nélkül). |
+| 3. | A játékos kiválaszt egy választ; a frontend elküldi a `/quiz/answer` végpontra. |
+| 4. | A szerver kiértékeli a választ, visszaadja, hogy helyes volt-e, melyik a helyes válasz, és a következő kérdést. |
+| 5. | A tizedik válasz után a szerver pontként elmenti a helyes válaszok számát, és visszaadja az eredményt. |
+
+## 6.6 Kő-papír-olló meccs
+
+| Lépés | Folyamat |
+|---|---|
+| 1. | A játékos új meccset indít; a meccs 5 körös, az állás 0 pont. |
+| 2. | A játékos választ (kő, papír vagy olló); a frontend elküldi a `/rps/play` végpontra. |
+| 3. | A szerver sorsolja a gép választását, kiértékeli a kört (nyert 10, döntetlen 3, vesztett 0 pont), és frissíti az állást. |
+| 4. | A frontend megjeleníti a két választást, a kör eredményét és az új állást. |
+| 5. | Az ötödik kör után a meccs véget ér, a körök pontjainak összege mentődik. |
+
+## 6.7 Tartalom előállítása az LLM-es játékokhoz
+
+| Lépés | Folyamat |
+|---|---|
+| 1. | A játékos elindít egy LLM-es játékot (Akasztófa, Gépelős játék vagy Kvíz). |
+| 2. | A játékmodul a készletből kér tartalmat; ha a készlet a küszöb alá csökkent, a háttérben új köteg generálása indul. |
+| 3. | Ha a készlet nem elég, a szerver szinkron generál az LLM-mel (időkorlát és legfeljebb 3 próbálkozás). |
+| 4. | A válasz ellenőrzése után az érvényes tartalom a készletbe, illetve a játékmenet állapotába kerül, és a játék elindul. |
+| 5. | LLM-hiba esetén a rendszer a beépített tartalék tartalomból szolgál ki; ha az sem elég, a játék nem indul el, és hibaüzenet jelenik meg. |
+
+## 6.8 Snake
+
+| Lépés | Folyamat |
+|---|---|
+| 1. | A játékos megnyitja a Snake oldalát, és a Start gombbal elindítja a játékot. |
+| 2. | A böngészőben futó játékciklus 100 ms-onként léptet; a játékos nyilakkal vagy WASD billentyűkkel irányít. |
+| 3. | Az étel megevése 10 pontot ér, és a kígyó nő. |
+| 4. | Ha a kígyó falnak vagy saját testének ütközik, a játék véget ér, és megjelenik az elért pontszám. |
+| 5. | A játékos az Újra gombbal új játékot indíthat. Semmi nem kerül a szerverre. |
+
+## 6.9 Aknakereső
+
+| Lépés | Folyamat |
+|---|---|
+| 1. | A játékos kiválasztja a nehézségi szintet, és új játékot indít; a szerver üres, minden mezőt rejtett táblát küld, az aknák helye még nincs sorsolva. |
+| 2. | Az első mező felfedésekor a szerver sorsolja az aknákat (az első mező és a szomszédai aknamentesek), elindítja az időmérést, és felfedi a mezőt. |
+| 3. | A játékos felfedi a mezőket, vagy zászlót tesz rájuk (jobb gombbal vagy zászló móddal); a szerver minden lépés után a kész táblát küldi vissza. |
+| 4. | Ha a játékos aknára lép, a játék vereséggel ér véget, 0 pont mentődik. Ha az összes aknamentes mező fel van fedve, győzelem: a pont max(1, alappont − eltelt másodpercek). |
+| 5. | A játék végén a tábla minden aknát megmutat, a felület kiírja az időt és a pontot, és megjeleníti az adott nehézségi szint top 3 listáját. |
+
+## 6.10 Állapotátmenetek
+
+| Forrás állapot | Cél állapot | Eredmény |
+|---|---|---|
+| Nincs aktív játék | Folyamatban | A játék indul, a szerver létrehozza az aktív játékállapotot. |
+| Folyamatban | Befejezett (győzelem / vereség / döntetlen) | A szerver kiértékeli az eredményt, menti a pontot és lezárja az állapotot. |
+| Folyamatban | Megszakított | Új játék indításakor vagy kijelentkezéskor az előző állapot pontszám nélkül lezárul. |
+| Befejezett | Új játék | Az újrajátszás gombra új aktív játékállapot jön létre. |
+
+## 6.11 Nézetállapotok
+
+| Nézet | Megjelenés és működés |
+|---|---|
+| Vendég nézet | Regisztrációs és bejelentkezési oldal, a pontot mentő játékok nem érhetők el. |
+| Főoldal | A nyolc játék listája és a pontot mentő játékok top 3-a. |
+| Folyamatban lévő játék | A játékfelület és az aktuális állapot (idő, hibák, tippek száma, állás, soron következő játékos, aktuális kérdés). |
+| Játék vége | Az eredmény és a szerzett pont megjelenítése, új játék lehetősége. |
+| Hibaállapot | Érvénytelen művelet vagy sikertelen tartalomgenerálás esetén rövid hibaüzenet. |
