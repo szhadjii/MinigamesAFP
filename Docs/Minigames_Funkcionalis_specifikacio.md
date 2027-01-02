@@ -268,6 +268,8 @@ Az alábbi táblázatok minden funkcióhoz megadják a leírást, a bemenetet, a
 | **Elfogadási kritérium** | Az eredmény csak a szerver időméréséből adódik, a kliens által küldött idő nem számít; érvénytelen vagy ismételt beküldésre nem keletkezik pontszám; gép elleni módban körönként pontosan egy rekord jön létre, gyakorló módban egy sem. |
 | **Felelős** | Backend: Games/typing_game.py (POST /typing/finish), scores.py. Frontend: eredményképernyő, Új kör gomb. |
 
+## 5. Használati esetek
+
 ## 6. Felület és adatcsere
 
 ### 6.1 API végpontok
